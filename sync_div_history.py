@@ -241,6 +241,30 @@ def _fetch_gap_single(code, last_date, target):
     return out
 
 
+def _guard_tail(series, last_old_date, code=''):
+    """尾部脏值护栏（2026-10-09；2026-11-30 起批次与单查补齐共用）。
+
+    新追加的尾部点若相对「前一个有效值」暴涨/暴跌（>3x 或 <0.33x），视为 Wind 脏值丢弃；
+    只作用于新增尾部，历史一律不动。阈值取 3x 而非 2x：实测 930792.CSI 历史存在 2.11x 的真实跳变。
+    实例：HSSSCHD.HI 2026-10-09 = 41.37%（前日 5.47%）、2026-11-30 = 38.92%（前日 5.54%）→ 丢弃。
+    2026-11-30：原护栏只在批次合并路径生效，滞后指数走 `fill_laggards` 单查时绕过，当天 HSSSCHD
+    又写进一个 7 倍尖峰 → 抽成公共函数，两条路径都过。
+    """
+    if not last_old_date:
+        return series
+    kept, prev = [], None
+    for p in series:
+        if p['date'] <= last_old_date:
+            kept.append(p); prev = p['yield']; continue
+        v = p['yield']
+        if isinstance(v, (int, float)) and isinstance(prev, (int, float)) and prev > 0 \
+                and (v / prev > 3.0 or v / prev < 0.33):
+            print('  [GUARD] {} {} 值 {} 相对前值 {} 异常 → 丢弃'.format(code, p['date'], v, prev), flush=True)
+            continue
+        kept.append(p); prev = v
+    return kept
+
+
 def fill_laggards(index_data):
     """批次后仍滞后的指数，逐个单查补齐（按各自市场的最新交易日；旧数据全保留）。
     只补缺口、旧数据全保留；节假日导致某市场指数滞后时不再误判（目标按该市场日历）。"""
@@ -269,6 +293,8 @@ def fill_laggards(index_data):
             merged.update(pts)                                # 只补缺口
             series = sorted([{'date': d, 'yield': v} for d, v in merged.items()],
                             key=lambda x: x['date'])
+            # 单查路径同样要过尾部脏值护栏（2026-11-30：HSSSCHD 就是从这里漏进去 38.92%）
+            series = _guard_tail(series, old[-1]['date'] if old else None, item['code'])
             item['divHistory'] = series
             if series[-1]['date'] >= tgt:
                 fixed += 1
@@ -323,24 +349,8 @@ def main():
                 merged[p['date']] = p['yield']
             series = sorted([{'date': d, 'yield': v} for d, v in merged.items()],
                             key=lambda x: x['date'])
-            # 合理性护栏（2026-10-09）：新追加的尾部点若相对「前一个有效值」暴涨/暴跌
-            # （>3x 或 <0.33x），视为 Wind 脏值丢弃；只作用于新增尾部、历史一律不动。
-            # 阈值取 3x 而非 2x：实测 930792.CSI 历史存在 2.11x 的真实跳变，2x 会误伤。
-            # 实例：HSSSCHD.HI 2026-10-09 = 41.3689%（前日 5.4658%，7.6 倍尖峰）→ 丢弃。
-            if old_hist:
-                last_old_date = old_hist[-1]['date']
-                kept, prev = [], None
-                for p in series:
-                    if p['date'] <= last_old_date:
-                        kept.append(p); prev = p['yield']; continue
-                    v = p['yield']
-                    if isinstance(v, (int, float)) and isinstance(prev, (int, float)) and prev > 0 \
-                            and (v / prev > 3.0 or v / prev < 0.33):
-                        print('  [GUARD] {} {} 值 {} 相对前值 {} 异常 → 丢弃'.format(
-                            code, p['date'], v, prev), flush=True)
-                        continue
-                    kept.append(p); prev = v
-                series = kept
+            # 合理性护栏（2026-10-09；2026-11-30 抽成 _guard_tail，批次与单查补齐共用）
+            series = _guard_tail(series, old_hist[-1]['date'] if old_hist else None, code)
             item['divHistory'] = series
             updated += 1
         elif code in hist and not hist[code] and old_hist:

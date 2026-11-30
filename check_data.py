@@ -86,6 +86,28 @@ def _behind(d, exp):
         return 999
 
 
+def _behind_td(d, exp):
+    """按 A 股交易日计落后天数（周末/节假日不计）。用于「覆盖率」类校验：
+    周五的数据在周一看只落后 1 个交易日，不应按 3 个自然日误判（2026-11-30）。解析失败返回 999。"""
+    try:
+        dd = datetime.date.fromisoformat(str(d)[:10])
+        ee = datetime.date.fromisoformat(str(exp)[:10])
+    except Exception:
+        return 999
+    if ee <= dd:
+        return 0
+    n, cur = 0, dd
+    while cur < ee:
+        cur += datetime.timedelta(days=1)
+        try:
+            if trade_calendar.is_trading_day('CN', cur):
+                n += 1
+        except Exception:
+            if cur.weekday() < 5:
+                n += 1
+    return n
+
+
 def days_between(a, b):
     try:
         return abs((datetime.date.fromisoformat(a) - datetime.date.fromisoformat(b)).days)
@@ -393,7 +415,7 @@ if idx and dates:
         # 滞后判据：股息率序列落后 >2 天，且该指数「行情」也落后 >2 天。
         #   行情仍新（如港股某指数行情到 10-06、股息率源只到 09-30）→ 视为源滞后，豁免；
         #   无 dailyDate 的 trackOnly 指数仅看股息率序列。
-        if _behind(dl, exp) > 2 and (not dd or _behind(dd, exp) > 2):
+        if _behind_td(dl, exp) > 2 and (not dd or _behind_td(dd, exp) > 2):
             lag_div.append((x.get('name', '?'), dl, exp))
     check('divHistory 全覆盖(按市场·允许滞后≤2天)', len(lag_div) == 0,
           f'{len(lag_div)} 个滞后: {lag_div[:5]}' if lag_div else f'{len(idx) - len(missing)} 个指数均到各自市场最新日',
@@ -404,7 +426,7 @@ if idx and dates:
 if idx and dates:
     lag_dc = [(x.get('name', '?'), x.get('dailyDate') or '—', _exp_for(_mkt_of_index(x))) for x in idx
               if x.get('divHistory') and not x.get('trackOnly')
-              and _behind(x.get('dailyDate') or '', _exp_for(_mkt_of_index(x))) > 2]
+              and _behind_td(x.get('dailyDate') or '', _exp_for(_mkt_of_index(x))) > 2]
     check('dailyChange 全覆盖(按市场·允许滞后≤2天)', len(lag_dc) == 0,
           f'{len(lag_dc)} 个滞后: {lag_dc[:5]}' if lag_dc else f'{len(idx) - len(missing)} 个指数均到各自市场最新日',
           step_label='sync_daily_change.py')

@@ -204,8 +204,12 @@ def parse_bond_yield(inner, lo=9.0, hi=10.6):
       不同值少于覆盖点数一半的视为僵尸券。）
     """
     # 选券规则唯一实现在 bond10y.py（2026-11-23 抽出，与 sync_asset_macro 共用）
-    cols, rows = _table(inner)
-    return bond10y.pick_series(cols, rows, _norm_date, lo, hi)
+    # 2026-11-30：Wind 会把不同活跃券分进多张表，只取第一张会漏掉当天（11-30 只有 019849 有值，
+    #   第一张却是另一只券、止于 11-27）→ 改用 pick_from_tables 遍历全部表。
+    tabs = (inner.get("data") or {}).get("data") or []
+    if isinstance(tabs, dict):
+        tabs = [tabs]
+    return bond10y.pick_from_tables(tabs, _norm_date, lo, hi)
 
 
 # ------------------------------------------------------------------ 取数
@@ -232,8 +236,10 @@ def fetch_one(api, key, start, end):
             pts = {}
         if not pts:
             # 2026-11-19：选券需要「是否真实成交」的判据，缺口只有 1~3 天时点数太少（僵尸券只差一两次值也能混过）
-            #   → 查询起点最少往前取 30 天，用于评估活跃度，取到的值仍只保留 [start, end]。
-            q_start = min(start, dt.date.today() - dt.timedelta(days=30))
+            #   → 查询起点往前取，用于评估活跃度，取到的值仍只保留 [start, end]。
+            # 2026-11-30：回看 30 天（10-31 起）时 Wind 只返回 260016.IB 且它当天无成交 → 解析止于 11-27；
+            #   与 sync_asset_macro 对齐改成 45 天（实测 35/40/45 天都稳定返回 019849 并带当日值）。
+            q_start = min(start, dt.date.today() - dt.timedelta(days=45))
             q = (f"查询当前活跃的10年期中国国债，自{q_start.isoformat()}至{end.isoformat()}"
                  "每日收盘价收益率，按交易日列出")
             pts = parse_bond_yield(api.call("bond_data", "get_bond_market_data", {"question": q}))
