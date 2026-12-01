@@ -242,13 +242,13 @@ def _fetch_gap_single(code, last_date, target):
 
 
 def _guard_tail(series, last_old_date, code=''):
-    """尾部脏值护栏（2026-10-09；2026-11-30 起批次与单查补齐共用）。
+    """尾部脏值护栏（2026-10-09；2026-11-30 起批次与单查补齐共用，并补 250 日极值护栏）。
 
-    新追加的尾部点若相对「前一个有效值」暴涨/暴跌（>3x 或 <0.33x），视为 Wind 脏值丢弃；
-    只作用于新增尾部，历史一律不动。阈值取 3x 而非 2x：实测 930792.CSI 历史存在 2.11x 的真实跳变。
-    实例：HSSSCHD.HI 2026-10-09 = 41.37%（前日 5.47%）、2026-11-30 = 38.92%（前日 5.54%）→ 丢弃。
-    2026-11-30：原护栏只在批次合并路径生效，滞后指数走 `fill_laggards` 单查时绕过，当天 HSSSCHD
-    又写进一个 7 倍尖峰 → 抽成公共函数，两条路径都过。
+    新追加的尾部点若满足以下任一条件，视为 Wind 脏值丢弃（只作用于新增尾部，历史一律不动）：
+      1) 相对「前一个有效值」暴涨/暴跌（>3x 或 <0.33x）。阈值取 3x 而非 2x：实测 930792.CSI 存在 2.11x 真实跳变。
+      2) 已有历史 ≥20 点时，新值 > 近 250 点有效最大值的 1.5 倍（11-30 复盘 #49：931157.CSI 9.28% vs 近3年最高 5.5%；
+         全库 58 只指数历史全量回测 0 误触）。
+    实例：HSSSCHD.HI 2026-10-09 = 41.37%、2026-11-30 = 38.92%；931157.CSI 2026-11-30 = 9.28% → 丢弃。
     """
     if not last_old_date:
         return series
@@ -257,10 +257,17 @@ def _guard_tail(series, last_old_date, code=''):
         if p['date'] <= last_old_date:
             kept.append(p); prev = p['yield']; continue
         v = p['yield']
-        if isinstance(v, (int, float)) and isinstance(prev, (int, float)) and prev > 0 \
-                and (v / prev > 3.0 or v / prev < 0.33):
-            print('  [GUARD] {} {} 值 {} 相对前值 {} 异常 → 丢弃'.format(code, p['date'], v, prev), flush=True)
-            continue
+        if isinstance(v, (int, float)) and isinstance(prev, (int, float)) and prev > 0:
+            if v / prev > 3.0 or v / prev < 0.33:
+                print('  [GUARD] {} {} 值 {} 相对前值 {} 异常(>3x/<0.33x) → 丢弃'.format(code, p['date'], v, prev), flush=True)
+                continue
+            recent = [x['yield'] for x in kept[-250:] if isinstance(x.get('yield'), (int, float)) and x['yield'] > 0]
+            if len(recent) >= 20:
+                rmax = max(recent)
+                if v > 1.5 * rmax:
+                    print('  [GUARD] {} {} 值 {} 超过近{}点最大值 {} 的 1.5 倍 → 丢弃'.format(
+                        code, p['date'], v, len(recent), rmax), flush=True)
+                    continue
         kept.append(p); prev = v
     return kept
 

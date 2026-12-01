@@ -565,75 +565,99 @@ def update_fund_data():
            for b in batches]
     res = _prefetch(queries + q2s)
     results, results2 = res[:len(batches)], res[len(batches):]
+    def _apply_fund_row(x, row, cm, hit2):
+        chg = 0
+        def upd(k, v):
+            nonlocal chg
+            if v is not None and x.get(k) != v:
+                x[k] = v
+                chg += 1
+        def gv(c):
+            return row[cm[c]] if c in cm and len(row) > cm[c] else None
+        upd('establishDate', dstr(gv('基金成立日')) or None)
+        upd('fundCompany', str(gv('基金公司名称')).strip() if gv('基金公司名称') else None)
+        v = num(gv('管理费率'))
+        if v is not None and v > 0:   # 费率 ≤0 视为 Wind 缺值/异常，不写入（2026-10-05）
+            upd('feeNum', round(v / 100.0, 4))
+            upd('fee', '{:.2f}%'.format(v))
+        v = num(gv('2026年分红次数'))
+        if v is not None:
+            upd('annualDiv', int(v))
+        if x.get('annualDiv') and x.get('monthlyDivAmt'):
+            upd('annualDivAmt', round(x['monthlyDivAmt'] * x['annualDiv'], 4))
+        v = num(gv('最新单位净值'))
+        if v is not None:
+            upd('nav', round(v, 4))
+        v = num(gv('最新基金规模'))
+        if v is not None:
+            upd('fundSize', round(v, 2))
+            x['sizeDate'] = datetime.date.today().isoformat()   # 规模取数日期（供 data_center，2026-09-26 新增）
+        v = num(gv('近12月分红收益率'))
+        if v is not None:
+            upd('divYieldNum', round(v / 100.0, 4))   # ETF 实际分红收益率（备用口径）
+        _tn = str(gv('跟踪指数名称')).strip() if gv('跟踪指数名称') else ''
+        _canon = _iname.get(x.get('trackCode') or '')
+        upd('trackName', (_canon or _tn) or None)   # 站内指数库优先（ETF 跟踪指数名与指数库打通，2026-10-05）
+        # 分红金额补空白（2026-10-06）：仅当当前为空/0 时用 Wind 补（Excel 行已有值 → 不动）
+        if hit2:
+            _r2, _cm2 = hit2
+
+            def gv2b(c, r=_r2, m=_cm2):
+                return r[m[c]] if c in m and len(r) > m[c] else None
+            _u = num(gv2b('最新单位年度分红'))
+            if _u is not None and not x.get('annualDivAmt'):
+                x['annualDivAmt'] = round(_u, 4)
+                _ad = x.get('annualDiv') or 0
+                if _ad:
+                    x['monthlyDivAmt'] = round(_u / _ad, 4)
+                chg += 1
+            _t = num(gv2b('最新年度分红总额'))
+            if _t is not None and not x.get('divTotalAmt') and 0 < _t < 1000:
+                x['divTotalAmt'] = round(_t, 2)
+                chg += 1
+        yv = iy.get(x.get('trackCode') or '')
+        if yv is not None and x.get('yieldNum') != yv:
+            x['yieldNum'] = round(yv, 4)
+            x['yield'] = '{:.2f}%'.format(yv)
+            chg += 1
+        return chg
+
+    missing = []
     for bi, (batch, tbs) in enumerate(zip(batches, results)):
         by_code = _rows_by_code(tbs)
         by_code2 = _rows_by_code(results2[bi] if bi < len(results2) else [])
         for x in batch:
             hit = by_code.get(x['code'])
             if not hit:
-                print('  [—] %s 无数据' % x['code'])
+                print('  [—] %s 批次无数据（待单只重查）' % x['code'])
+                missing.append((x, by_code2.get(x['code'])))
                 continue
             row, cm = hit
-            chg = 0
-            def upd(k, v):
-                nonlocal chg
-                if v is not None and x.get(k) != v:
-                    x[k] = v
-                    chg += 1
-            def gv(c):
-                return row[cm[c]] if c in cm and len(row) > cm[c] else None
-            upd('establishDate', dstr(gv('基金成立日')) or None)
-            upd('fundCompany', str(gv('基金公司名称')).strip() if gv('基金公司名称') else None)
-            v = num(gv('管理费率'))
-            if v is not None and v > 0:   # 费率 ≤0 视为 Wind 缺值/异常，不写入（2026-10-05）
-                upd('feeNum', round(v / 100.0, 4))
-                upd('fee', '{:.2f}%'.format(v))
-            v = num(gv('2026年分红次数'))
-            if v is not None:
-                upd('annualDiv', int(v))
-            if x.get('annualDiv') and x.get('monthlyDivAmt'):
-                upd('annualDivAmt', round(x['monthlyDivAmt'] * x['annualDiv'], 4))
-            v = num(gv('最新单位净值'))
-            if v is not None:
-                upd('nav', round(v, 4))
-            v = num(gv('最新基金规模'))
-            if v is not None:
-                upd('fundSize', round(v, 2))
-                x['sizeDate'] = datetime.date.today().isoformat()   # 规模取数日期（供 data_center，2026-09-26 新增）
-            v = num(gv('近12月分红收益率'))
-            if v is not None:
-                upd('divYieldNum', round(v / 100.0, 4))   # ETF 实际分红收益率（备用口径）
-            _tn = str(gv('跟踪指数名称')).strip() if gv('跟踪指数名称') else ''
-            _canon = _iname.get(x.get('trackCode') or '')
-            upd('trackName', (_canon or _tn) or None)   # 站内指数库优先（ETF 跟踪指数名与指数库打通，2026-10-05）
-            # 分红金额补空白（2026-10-06）：仅当当前为空/0 时用 Wind 补（Excel 行已有值 → 不动）
-            _h2 = by_code2.get(x['code'])
-            if _h2:
-                _r2, _cm2 = _h2
-
-                def gv2b(c, r=_r2, m=_cm2):
-                    return r[m[c]] if c in m and len(r) > m[c] else None
-                _u = num(gv2b('最新单位年度分红'))
-                if _u is not None and not x.get('annualDivAmt'):
-                    x['annualDivAmt'] = round(_u, 4)
-                    _ad = x.get('annualDiv') or 0
-                    if _ad:
-                        x['monthlyDivAmt'] = round(_u / _ad, 4)
-                    chg += 1
-                _t = num(gv2b('最新年度分红总额'))
-                if _t is not None and not x.get('divTotalAmt') and 0 < _t < 1000:
-                    x['divTotalAmt'] = round(_t, 2)
-                    chg += 1
-            yv = iy.get(x.get('trackCode') or '')
-            if yv is not None and x.get('yieldNum') != yv:
-                x['yieldNum'] = round(yv, 4)
-                x['yield'] = '{:.2f}%'.format(yv)
-                chg += 1
+            chg = _apply_fund_row(x, row, cm, by_code2.get(x['code']))
             if chg:
                 updated += 1
                 print('  [OK] %s (%d 字段)' % (x['code'], chg))
         print('  [%s] fundData 批次 %d/%d（已更新 %d）' % (ts(), bi + 1,
               len(batches), updated), flush=True)
+    # 2026-11-30 加固（11-29 复盘 #47）：新纳入联接基金（如 024218.OF）在 15 只混批里可能返回空行、单只查却有值
+    #   → 对批次未命中的代码统一做一次单只重查（基本属性 + 分红金额），避免新行字段全 0。
+    if missing:
+        print('  [%s] fundData 单只重查 %d 只未命中代码...' % (ts(), len(missing)), flush=True)
+        sq1 = ['%s %s 的基金成立日 管理费率 最新单位净值 最新基金规模 2026年分红次数 近12月分红收益率 跟踪指数名称 基金公司名称'
+               % (x['code'], x['name']) for x, _ in missing]
+        sq2 = ['%s 最新单位年度分红 最新年度分红总额（亿元）' % x['code'] for x, _ in missing]
+        sres = _prefetch(sq1 + sq2)
+        sr1, sr2 = sres[:len(missing)], sres[len(missing):]
+        for (x, h2_old), tbs1, tbs2 in zip(missing, sr1, sr2):
+            hit = _rows_by_code(tbs1).get(x['code'])
+            if not hit:
+                print('  [—] %s 单只重查仍无数据' % x['code'])
+                continue
+            hit2 = h2_old or _rows_by_code(tbs2).get(x['code'])
+            chg = _apply_fund_row(x, hit[0], hit[1], hit2)
+            if chg:
+                updated += 1
+                print('  [OK-单查] %s (%d 字段)' % (x['code'], chg))
     save_json('fundData.json', d)
     print('fundData 完成: %d 只更新' % updated)
     return updated

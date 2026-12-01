@@ -278,6 +278,12 @@ for fn, keys in _MONTHLY_KEYS.items():
     check(f'{fn} 行结构完整', not miss,
           ('缺字段: %s' % miss[:3]) if miss else f'{len(d)} 行齐备')
 
+# 7c2. fundData 成员 nav > 0（2026-11-30 加固 · 11-29 复盘 #47：新纳入基金批量查询返回空时 nav/分红全 0 混过结构校验）
+_fd = jload('fundData.json') or []
+_zero_nav = [x.get('code') for x in _fd if not isinstance(x.get('nav'), (int, float)) or x['nav'] <= 0]
+check('fundData.json 成员净值 > 0', not _zero_nav,
+      ('nav<=0: %s' % _zero_nav[:5]) if _zero_nav else f'{len(_fd)} 只净值均 > 0')
+
 # 7d. 清单未含「停用名单」标的（2026-10-08 新增 · 防 _retired.json 的「出」成员被重建带回）。
 #     与「进」机制（表外行护栏 + _auto_added）互为对手方：护栏只保留、停用剔除，此处确认最终 JSON 里
 #     没有任何已停用 code 回灌（022097.OF 这类问题的安全网）。

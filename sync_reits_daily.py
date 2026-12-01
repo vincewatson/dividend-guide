@@ -209,16 +209,37 @@ def trim_unsettled_tail(cache, max_days=5):
     return removed
 
 
-def rebuild_medians(cache):
-    """按现金流属性分组，跨标的重算每交易日中位数"""
+def rebuild_medians(cache, listed_map=None):
+    """按现金流属性分组，跨标的重算每交易日中位数。
+
+    2026-12-01 口径调整（11-25 复盘 #46，用户授权落地）：
+    计算某交易日 d 的中位数时，剔除在该日期上市未满 12 个月（365 天）的标的，
+    避免新上市 REITs 首年分派年化放大（如 508007.SH 2024Q1 达 68.5%）拉偏中位数。
+    """
+    if listed_map is None:
+        listed_map = {code: ld for code, _, _, ld in load_reits_universe()}
+    listed_dt = {}
+    for c, ld in listed_map.items():
+        if ld:
+            try:
+                listed_dt[c] = datetime.date.fromisoformat(str(ld)[:10])
+            except Exception:
+                pass
     groups = {'property': [], 'concession': []}
     for code, v in cache.get('codes', {}).items():
-        groups.setdefault(v.get('group'), []).append(v.get('series', {}))
+        groups.setdefault(v.get('group'), []).append((code, v.get('series', {})))
     result = {}
     for grp, name in (('property', 'REITs产权类'), ('concession', 'REITs特许经营权类')):
         by_day = defaultdict(list)
-        for s in groups.get(grp, []):
+        for code, s in groups.get(grp, []):
+            ld0 = listed_dt.get(code)
             for d, val in s.items():
+                if ld0 is not None:
+                    try:
+                        if (datetime.date.fromisoformat(d) - ld0).days < 365:
+                            continue
+                    except Exception:
+                        pass
                 by_day[d].append(val)
         seq = []
         for d in sorted(by_day):
