@@ -24,6 +24,7 @@ import io, json, os, sys, datetime
 BASE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(BASE, 'data')
 FAIL = []
+WARN = []          # 强提醒（不阻断部署，但必须在结果里醒目列出）
 latest = ''   # divHistory 合并最新日期（数据派生；在下方 check 2 计算）
 
 import datetime
@@ -501,6 +502,34 @@ _bad_fee = [x.get('code') for x in _cn
 check('cnEtfData feeNum 单位(小数 0.0015=0.15%)', not _bad_fee,
       '异常: ' + str(_bad_fee[:5]) if _bad_fee else '小数口径 ✅')
 
+# 15b. 红利ETF 总数强提醒（2026-12-02 用户要求）：栏目只放被动指数型，
+#      统计时把已移出的主动管理类（_retired.json 中 reason 含「主动管理」）也算进去。
+#      总数 > 100 只 → 在结果里给强提醒（不阻断部署）。
+_active_retired = 0
+try:
+    _ret = json.load(io.open(os.path.join(DATA, 'curation', '_retired.json'), encoding='utf-8'))
+    _ret_map = _ret.get('retired') or {}
+    if isinstance(_ret_map, list):
+        _ret_map = {x.get('code'): x for x in _ret_map if isinstance(x, dict)}
+    for _c, _v in _ret_map.items():
+        _lists = _v.get('lists') or [_v.get('list')]
+        if '红利ETF' in _lists and '主动管理' in str(_v.get('reason') or ''):
+            _active_retired += 1
+except Exception:
+    pass
+_dg_total = len(_cn) + _active_retired
+_dg_txt = '{} 只（栏目 {} + 已移出的主动管理类 {}）'.format(_dg_total, len(_cn), _active_retired)
+if _dg_total <= 100:
+    print('✅ 红利ETF 总数(含主动管理类) ≤100: {}'.format(_dg_txt))
+else:
+    WARN.append('红利ETF 总数已达 {} 只（栏目 {} + 主动管理类 {}），超过 100 只'.format(
+        _dg_total, len(_cn), _active_retired))
+    print('\n' + '!' * 64)
+    print('!!! 强提醒：红利ETF 总数已达 {} 只（栏目可见 {} + 主动管理类 {}），超过 100 只'.format(
+        _dg_total, len(_cn), _active_retired))
+    print('!!! 请评估红利ETF 栏目是否需要拆分 / 改版（阈值由用户 2026-12-02 设定）')
+    print('!' * 64 + '\n')
+
 # 16. dailyData 正文不含【】强调符号（2026-09-20 用户要求：今后不再添加；消费端已在 sync_daily.py 归一化）
 _dd = jload('dailyData.json') or []
 _marked = []
@@ -619,3 +648,9 @@ if FAIL:
     sys.exit(1)
 else:
     print('✅ 全部通过，可以部署')
+if WARN:
+    print('\n' + '!' * 64)
+    print('❗ 强提醒（{} 条，不阻断部署）：'.format(len(WARN)))
+    for w in WARN:
+        print('  -', w)
+    print('!' * 64)

@@ -431,6 +431,11 @@ def main():
             print('    [❌] 详情拉取失败，跳过（Wind 全代码 %s）——'
                   '若为新增代码形态请检查 _pick_row 的匹配规则' % f['windCode'], flush=True)
             continue
+        # 站点口径（2026-11-30 用户确认）：红利ETF 栏目只放被动指数型，**主动管理类不入**。
+        #   判据：无跟踪指数（trackCode 为空）或简称含「主动」。已移出 158905/158902/581070 并写入 _retired.json。
+        if (not str(detail.get('trackCode') or '').strip()) or ('主动' in (f.get('name') or '')):
+            print('    [⏭] %s 为主动管理类（无跟踪指数），按站点口径不纳入红利ETF栏目' % f['name'], flush=True)
+            continue
         scale = fetch_fund_scale(f['windCode'])
         # 币种变体归并（2026-09-20）：跟踪指数若为港币版，统一改「基准版」
         #   如 SPAHLVHP.SPI「标普港股通低波红利指数(港币)」→ SPAHLVCP.SPI「标普港股通低波红利指数」，
