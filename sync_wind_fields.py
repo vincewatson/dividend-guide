@@ -152,6 +152,18 @@ def _alias(code):
     return (code.replace('.OF', '.SH'), code.replace('.OF', '.SZ'))
 
 
+def _pick_by_code(m, code):
+    """按 Wind 全代码取行；Wind 对同一只 ETF 可能回 .OF / .SZ / .SH，
+    全代码与 OF→SH/SZ 都未命中时再按 6 位代码兜底（2026-12-05）。取不到返回 None。"""
+    hit = m.get(code)
+    if hit:
+        return hit
+    for a in _alias(code):
+        if a in m:
+            return m[a]
+    return m.get(code.split('.')[0])
+
+
 # ---------- 中央库（data_center）· 境内红利ETF 只取一遍（2026-10-17）----------
 #   资管棱镜的「红利ETF列表及字段」与本项目「境内红利ETF」是同一份数据：周末谁先跑谁从 Wind 取数并写入中央库，
 #   后跑的站从中央库读（跨站总规则 §六「只认一个来源」、§七 第 3 条）。站点环境不装 duckdb → 只读中央库导出。
@@ -452,13 +464,20 @@ def update_etf_data():
     batches = [[x] for x in todo]
     q1s = [' '.join('%s %s' % (x['code'], x['name']) for x in b) +
            ' 这些基金的基金成立日 管理费率 基金规模合计 基金份额 跟踪指数名称 基金公司名称' for b in batches]
+    # 分红次数单独问（2026-12-05）：原把「2026年分红次数 … 最新收盘价 近12月分红收益率」混在一条问句里，
+    #   实测 Wind 对场内 ETF 直接返回「没找到数据」（0 张表）→ annualDiv/totalDiv 从此不再刷新
+    #   （513820 页面停在 7 次，实际 2026 年已分 11 次）。拆分后次数问句可正常返回。
     q2s = [' '.join('%s %s' % (x['code'], x['name']) for x in b) +
-           ' 这些基金的2026年分红次数 2026年分红总额 成立以来累计分红次数 成立以来分红总额 最新收盘价 近12月分红收益率' for b in batches]
-    res = _prefetch(q1s + q2s)
-    r1, r2 = res[:len(batches)], res[len(batches):]
+           ' 这些基金的2026年分红次数 成立以来累计分红次数' for b in batches]
+    q3s = [' '.join('%s %s' % (x['code'], x['name']) for x in b) +
+           ' 这些基金的最新收盘价' for b in batches]
+    res = _prefetch(q1s + q2s + q3s)
+    _n = len(batches)
+    r1, r2, r3 = res[:_n], res[_n:2 * _n], res[2 * _n:]
     for bi, batch in enumerate(batches):
         by_code = _rows_by_code(r1[bi])
         by_code2 = _rows_by_code(r2[bi])
+        by_code3 = _rows_by_code(r3[bi])
         for x in batch:
             hit = by_code.get(x['code'])
             if not hit:
@@ -470,7 +489,8 @@ def update_etf_data():
                 print('  [—] %s 无数据' % x['code'])
                 continue
             row, cm = hit
-            row2, cm2 = by_code2.get(x['code'], (None, None)) or by_code2.get(x['code'].replace('.OF', '.SH'), (None, None)) or (None, None)
+            hit2 = _pick_by_code(by_code2, x['code'])
+            row2, cm2 = hit2 if hit2 else (None, None)
             chg = 0
             def upd(k, v):
                 nonlocal chg
@@ -511,24 +531,13 @@ def update_etf_data():
                 v = num(gv2('成立以来累计分红次数'))
                 if v is not None:
                     upd('totalDiv', int(v))
-                v = num(gv2('最新收盘价'))
-                if v is not None:
-                    upd('price', round(v, 3))
-                v = num(gv2('近12月分红收益率'))
-                if v is not None:
-                    upd('divYieldNum', round(v / 100.0, 4))   # ETF 实际分红收益率（备用口径）
-                sh = num(gv('基金份额'))
-                div26 = num(gv2('2026年分红总额'))
-                divAll = num(gv2('成立以来分红总额'))
-                if sh and div26 is not None:
-                    per = div26 * 1e8 / (sh * 1e4)      # 元/份（2026 全年）
-                    aDiv = x.get('annualDiv') or 0
-                    if aDiv:
-                        upd('annualDivAmt', round(per / aDiv, 4))
-                        upd('monthlyDivAmt', round(per / aDiv / 12, 4))
-                    upd('divTotalAmt', round(div26, 2))
-                if sh and divAll is not None:
-                    upd('cumDiv', round(divAll * 1e8 / (sh * 1e4), 4))
+                hit3 = _pick_by_code(by_code3, x['code'])
+                if hit3:
+                    row3, cm3 = hit3
+                    v = row3[cm3['最新收盘价']] if '最新收盘价' in cm3 and len(row3) > cm3['最新收盘价'] else None
+                    v = num(v)
+                    if v is not None:
+                        upd('price', round(v, 3))
             yv = iy.get(x.get('trackCode') or '')
             if yv is not None and x.get('yieldNum') != yv:
                 x['yieldNum'] = round(yv, 4)
