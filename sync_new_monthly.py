@@ -14,7 +14,8 @@
      （如超短债、量化选股，无跟踪指数）不纳入月月分红名单——名单两个板块固有语义为
      「ETF 月月分红 / 指数基金月月分红」。
   6. **自动加入，不人工确认**；**移出**由 `sync_fund_divdate.prune_stale_monthly`
-     自动完成（最近一次分红早于「上一个月」即移出，见步骤 14）。
+     自动完成（最近一次分红早于「上一个月」、或近 12 个月分红 < 11 次即移出，见步骤 14）。
+     补入时另要求「最近分红 ≤ 45 天」（2026-12-05），避免近 1 年次数达标但已停发的产品反复进出。
 
 联动与防回退：
   - 本脚本产出的是「curation 表外行」→ 必须由 `build_lists.py` 的 etfData/fundData
@@ -27,7 +28,7 @@
 用法：python3 sync_new_monthly.py [--dry-run]
       --dry-run 只打印候选与拟加入清单，**不写文件**（先核对再正式运行）。
 """
-import json, os, subprocess, sys, io, time, tempfile
+import json, os, subprocess, sys, io, time, tempfile, datetime
 
 # 指数币种变体归并（单一事实来源，见 index_variants.py）
 from index_variants import normalize as iv_norm
@@ -39,6 +40,7 @@ FUND = os.path.join(DATA_DIR, 'fundData.json')
 import wind_client  # 统一 Wind 客户端（阶段 0：计数；规范见 docs/data-governance/update-redesign.md）
 CLI = wind_client.CLI  # 经额度守卫包装器，并统一计数
 import lifecycle_common as lc  # 清单进出机制 · 共享工具（自动补入登记 / 变动日志）
+import sync_fund_divdate as sfd  # 复用「最近分红情况」查询（恢复判据需最近分红日期，2026-12-05）
 SKILL_DIR = os.path.expanduser('~/.agents/skills/wind-mcp-skill')
 
 THRESHOLD = 11
@@ -281,6 +283,22 @@ def main():
         if tc_n and tc_n != tc:
             detail['trackCode'] = tc_n
             detail['trackName'] = tc_name or detail.get('trackName', '')
+        # 最近分红须在 45 天内（2026-12-05 用户要求）：防止「近 1 年次数达标但已停发月月分红」的
+        #   产品被反复补入（known-issues #52：021961.OF 每周补入 → 同轮被 step 14 剔除）。
+        #   查不到日期不拦截（交给 step 14 用 divDate 判定）。
+        last_div = None
+        try:
+            last_div, _final = sfd.resolve(store)
+        except Exception as e:
+            print('    [i] {} 最近分红查询失败（不拦截）：{}'.format(store, e), flush=True)
+        if last_div:
+            try:
+                _gap = (datetime.date.today() - datetime.date.fromisoformat(str(last_div)[:10])).days
+            except ValueError:
+                _gap = -1
+            if _gap > 45:
+                skipped.append((wind_code, name, '最近分红 {}（{} 天前，超过 45 天）'.format(last_div, _gap)))
+                continue
         disp = name
         if kind == 'etf' and detail.get('extName'):
             disp = detail['extName']          # ETF 简称唯一口径 = 基金扩位场内简称

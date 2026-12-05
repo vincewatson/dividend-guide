@@ -140,19 +140,25 @@ def ts():
 # 规则：月月分红产品应「每月连续分红」。若某只的最近一次分红发放日
 #   早于「上一个月」（例：2026-10 运行 → 要求最近分红 ≥ 2026-09-01），
 #   说明它已不再月月分红，从名单中剔除（保底：divDate 为空者不动，避免误删）。
+# 追加规则（2026-12-05 用户要求）：近 12 个月分红次数（annualDiv）< 11 次
+#   同样视为非月月分红，直接移出（annualDiv 由步骤 15 刷新；0/缺失的新补入行不动）。
 # 自愈（2026-10-08 改）：除从名单移除（kept/removed）外，**同时写入停用名单**
-#   data/curation/_retired.json（原因「停止月月分红」、附最近分红日期）——
+#   data/curation/_retired.json（原因「停止月月分红」或「近12个月分红不足11次」、附最近分红日期）——
 #   build_lists.py 每次按 curation 真源整表重建（含「表外行护栏」），单删成品 JSON 会被带回；
 #   写停用名单后由 build_lists 在所有护栏之后统一剔除，重建不再把它带回来。
 #   若该产品恢复正常月月分红，由 sync_new_monthly 自动移出停用名单并恢复。
 # 仅对月月名单（ALWAYS_FILES：etfData / fundData）生效。
+MONTHLY_MIN_DIV = 11                                # 近 12 个月分红次数下限（2026-12-05）
+REASON_DIV_LOW = '近12个月分红不足{}次'.format(MONTHLY_MIN_DIV)
+
+
 def _prev_month_first(today=None):
     t = today or datetime.date.today()
     return datetime.date(t.year - 1, 12, 1) if t.month == 1 else datetime.date(t.year, t.month - 1, 1)
 
 
 def prune_stale_monthly(d, fn):
-    """月月名单自动剔除：最近分红早于「上一个月」的成员 → 移出名单并写入停用名单。
+    """月月名单自动剔除：近 12 个月分红不足 11 次、或最近分红早于「上一个月」→ 移出并写入停用名单。
 
     fn 形如 'fundData.json' / 'etfData.json'；据其判定 list（'fund'/'etf'）。
     写入停用名单后，build_lists 整表重建（含表外行护栏）不再把它带回来；
@@ -162,32 +168,44 @@ def prune_stale_monthly(d, fn):
     list_name = 'fund' if 'fundData' in fn else 'etf'
     kept, removed = [], []
     for item in d:
-        dd = item.get('divDate')
+        code = item.get('code', '')
+        name = item.get('name', '')
+        dd = str(item.get('divDate') or '')[:10]
+        # 规则一（2026-12-05）：近 12 个月分红次数 < 11 → 非月月分红。0/缺失（新补入、尚未刷新）不动。
+        try:
+            cnt = int(float(item.get('annualDiv') or 0))
+        except (TypeError, ValueError):
+            cnt = 0
+        if 0 < cnt < MONTHLY_MIN_DIV:
+            removed.append((code, name, '近12个月分红 {} 次'.format(cnt),
+                            REASON_DIV_LOW, dd))
+            continue
+        # 规则二（2026-10-06）：最近分红早于「上一个月」→ 已停止月月分红。
         if not dd:
             kept.append(item); continue          # 无日期（新上市/查询失败）不动
         try:
-            dt = datetime.date.fromisoformat(str(dd)[:10])
+            dt = datetime.date.fromisoformat(dd)
         except ValueError:
             kept.append(item); continue
         if dt < cutoff:
-            removed.append((item.get('code', ''), item.get('name', ''), str(dd)[:10]))
+            removed.append((code, name, '最近分红 {}'.format(dd), '停止月月分红', dd))
         else:
             kept.append(item)
     if removed:
         today = datetime.date.today().isoformat()
         # 同时写入停用名单（重建不再带回）+ 追加「移出」事件
         lc.add_retired([{
-            'code': c, 'name': n, 'reason': '停止月月分红', 'list': list_name,
+            'code': c, 'name': n, 'reason': reason, 'list': list_name,
             'lastDivDate': dd, 'retiredDate': today, 'source': 'sync_fund_divdate',
-        } for c, n, dd in removed])
+        } for c, n, _why, reason, dd in removed])
         lc.record_list_changes([{
             'action': 'retire', 'list': list_name, 'code': c, 'name': n,
-            'reason': '停止月月分红', 'source': 'sync_fund_divdate',
-        } for c, n, dd in removed])
-        print('  [月月剔除] {}：{} 只最近分红早于 {}（已非月月分红）→ 移出名单（写入停用名单）：'.format(
-            fn, len(removed), cutoff.isoformat()), flush=True)
-        for c, n, dd in removed:
-            print('    - {} {}（最近分红 {}）'.format(c, n, dd), flush=True)
+            'reason': reason, 'source': 'sync_fund_divdate',
+        } for c, n, _why, reason, _dd in removed])
+        print('  [月月剔除] {}：{} 只（近12个月分红 < {} 次，或最近分红早于 {}）→ 移出名单（写入停用名单）：'.format(
+            fn, len(removed), MONTHLY_MIN_DIV, cutoff.isoformat()), flush=True)
+        for c, n, why, reason, _dd in removed:
+            print('    - {} {}（{}；{}）'.format(c, n, why, reason), flush=True)
     return kept
 
 def process(fn, label, norecord):

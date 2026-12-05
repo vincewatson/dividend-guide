@@ -20,6 +20,7 @@
   10. divHistory 缺失指数数量
 """
 import io, json, os, sys, datetime
+import lifecycle_common as lc   # 停用名单作用域判定（2026-12-05）
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(BASE, 'data')
@@ -139,7 +140,7 @@ print('===== 食息指南 数据一致性验证 =====\n')
 # 1. JSON 可解析 + 条数
 specs = {
     'indexData.json': 40, 'cnEtfData.json': 80, 'hkEtfData.json': 10,
-    'etfData.json': 14, 'fundData.json': 20, 'moneyFundData.json': 30,
+    'etfData.json': 12, 'fundData.json': 20, 'moneyFundData.json': 30,
     'reitsData.json': 40, 'assetData.json': 10, 'assetHistory.json': 1,
     'dailyData.json': 1, 'dailyTagColors.json': 9, 'yuebaoHistory.json': 1,
 }
@@ -234,8 +235,8 @@ if ad and mf_date:
         check('assetData 余额宝 date == yieldDate', yb2.get('date') == mf_date,
               f"assetData {yb2.get('date')} vs moneyFund {mf_date}")
 
-# 7. divDate 覆盖率
-for fn, th in [('fundData.json', 20), ('etfData.json', 14), ('cnEtfData.json', 50)]:
+# 7. divDate 覆盖率（etfData 下限 12：2026-12-05 起「近12个月分红<11次」成员自动移出，15→13）
+for fn, th in [('fundData.json', 20), ('etfData.json', 12), ('cnEtfData.json', 50)]:
     d = jload(fn)
     if d is not None:
         n = len([x for x in d if x.get('divDate')])
@@ -298,7 +299,11 @@ for fn in ('cnEtfData.json', 'hkEtfData.json', 'etfData.json', 'fundData.json',
     d = jload(fn)
     if not d:
         continue
-    _hit = [x.get('code') for x in d if x.get('code') in _retired]
+    # 2026-12-05：按 lists 作用域判定 —— 只在月月分红名单停用（如近12个月分红不足11次）的 code，
+    #   仍可留在红利ETF栏目（cnEtfData），不视为「回灌」。
+    _key = fn[:-5]
+    _hit = [x.get('code') for x in d
+            if x.get('code') in _retired and lc.retired_applies(_key, _retired[x['code']])]
     check(f'{fn} 未含停用名单标的', not _hit,
           ('仍含: %s' % _hit) if _hit else f'停用名单 {len(_retired)} 项均未回灌')
 

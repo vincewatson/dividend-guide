@@ -105,14 +105,15 @@ def _find_col(cols, names):
 _RETIRED_KEYS = ('cnEtfData', 'hkEtfData', 'reitsData', 'moneyFundData', 'etfData', 'fundData')
 
 
-def load_retired_codes():
-    """读取 data/curation/_retired.json 的 stopped code 集合。缺失/损坏 → 空集合。"""
+def load_retired_entries():
+    """读取 data/curation/_retired.json 的 retired 映射（code → 条目）。缺失/损坏 → {}。"""
     try:
         with io.open(os.path.join(CURATION_DIR, '_retired.json'), 'r', encoding='utf-8') as f:
             obj = json.load(f)
-        return set((obj.get('retired') or {}).keys())
+        r = obj.get('retired') or {}
+        return r if isinstance(r, dict) else {}
     except Exception:
-        return set()
+        return {}
 
 
 # 「自动补入登记」（清单「进」机制，2026-10-07）：sync_new_etf/new_reits/new_hk_etf/new_monthly
@@ -1055,7 +1056,7 @@ def main():
         'moneyFundData': ('moneyFundData.json', build_money_fund_data),
         'reitsData': ('reitsData.json', build_reits_data),
     }
-    _retired_codes = load_retired_codes()
+    _retired_entries = load_retired_entries()
     _auto_added = load_auto_added()   # 清单「进」：自动补入登记（并入下面的表外行保留护栏）
     for key, (fname, fn) in builders.items():
         data = fn()
@@ -1293,9 +1294,13 @@ def main():
                     key, len(_kept), len(_auto_keep)))
         # 停用名单（excel-exit 机制 B）：已清盘/结束的标的
         #   在此统一剔除 —— 置于所有「表外行护栏」之后，确保被停用的标的不会被重新并入。
-        if key in _RETIRED_KEYS and _retired_codes:
+        #   2026-12-05：按 lists 作用域判定 —— 只在「月月分红」名单停用（如近12个月分红不足11次）的
+        #   code，不应从红利ETF栏目（cnEtfData）一并剔除（见 lifecycle_common.retired_applies）。
+        if key in _RETIRED_KEYS and _retired_entries:
             _n_before = len(data)
-            data = [x for x in data if not (isinstance(x, dict) and x.get('code') in _retired_codes)]
+            data = [x for x in data if not (
+                isinstance(x, dict) and x.get('code') in _retired_entries
+                and lc.retired_applies(key, _retired_entries[x['code']]))]
             if len(data) != _n_before:
                 print('  [停用] {} 剔除已结束标的 {} 只（curation/_retired.json）'.format(
                     key, _n_before - len(data)))

@@ -66,6 +66,29 @@ AUTO_LIST_TO_DATA_KEY = {
 _RETIRED_LIST_LABEL = {'etf': '月月分红ETF', 'fund': '月月分红基金'}
 # 月月分红过期成员的停用原因（prune_stale_monthly 写入；sync_new_monthly 据此恢复）
 RETIRED_MONTHLY_REASON = '停止月月分红'
+# 月月分红停用的作用域（2026-12-05）：同一 code 可能同时在「红利ETF」栏目与「月月分红ETF」名单
+#   （如 520810.OF 港股通红利ETF易方达），因「近12个月分红不足11次」只在月月名单停用时，
+#   不能把它从红利ETF栏目（cnEtfData）一并剔除。
+RETIRED_MONTHLY_SCOPE = {'etfData': '月月分红ETF', 'fundData': '月月分红基金'}
+_MONTHLY_LIST_LABELS = set(_RETIRED_LIST_LABEL.values())
+
+
+def retired_applies(key, entry):
+    """停用条目 entry 是否应作用于数据文件 key（cnEtfData / hkEtfData / etfData / fundData …）。
+
+    - 无 lists（旧条目，如清盘）：全局剔除；
+    - 月月名单（etfData/fundData）：lists 含本名单标签 → 剔除；含其他非月月标签（清盘/口径移出）→ 也剔除；
+    - 其他栏目：仅当 lists 含非月月标签时才剔除（只在月月名单停用者保留）。
+    """
+    if not isinstance(entry, dict):
+        return True
+    labels = [x for x in (entry.get('lists') or []) if x]
+    if not labels:
+        return True
+    scope = RETIRED_MONTHLY_SCOPE.get(key)
+    if scope and scope in labels:
+        return True
+    return any(x not in _MONTHLY_LIST_LABELS for x in labels)
 
 
 # ── 基础 IO ────────────────────────────────────────────────────────────────

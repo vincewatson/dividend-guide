@@ -1,7 +1,7 @@
 {
  "domain": "retired",
  "schema": "retired: { <code>: {name, lists[], maturityDate, retiredDate, reason, source} }",
- "note": "excel-exit 机制 B · 停用名单：已清盘/退市/结束标的。港交所ETF 由 aastocks 港股ETF列表比对（不在列表=退市）；境内红利ETF/REITs/货币基金 由 Wind「基金到期日」（≤今天=已结束）判定。月月分红过期成员（原因『停止月月分红』、附最近分红日期）也写入本名单。build_lists.py 重建时跳过这些 code（历史数据不删）。删条目即恢复。",
+ "note": "excel-exit 机制 B · 停用名单：已清盘/退市/结束标的。港交所ETF 由 aastocks 港股ETF列表比对（不在列表=退市）；境内红利ETF/REITs/货币基金 由 Wind「基金到期日」（≤今天=已结束）判定。月月分红成员（原因『停止月月分红』/『近12个月分红不足11次』、附最近分红日期）也写入本名单。build_lists.py 重建时按 lists 作用域跳过这些 code：只在月月名单停用的不移出红利ETF等其他栏目（lifecycle_common.retired_applies，历史数据不删）。删条目即恢复。",
  "updatedAt": "2026-12-05",
  "lastAastocksRun": "",
  "retired": {
@@ -46,6 +46,36 @@
    "name": "景顺长城中证国新港股通央企红利ETF联接A",
    "reason": "停止月月分红",
    "lastDivDate": "2026-10-26",
+   "retiredDate": "2026-12-05",
+   "source": "sync_fund_divdate",
+   "lists": [
+    "月月分红基金"
+   ]
+  },
+  "159119.OF": {
+   "name": "800现金流ETF招商",
+   "reason": "近12个月分红不足11次",
+   "lastDivDate": "2026-11-18",
+   "retiredDate": "2026-12-05",
+   "source": "sync_fund_divdate",
+   "lists": [
+    "月月分红ETF"
+   ]
+  },
+  "520810.OF": {
+   "name": "港股通红利ETF易方达",
+   "reason": "近12个月分红不足11次",
+   "lastDivDate": "2026-11-16",
+   "retiredDate": "2026-12-05",
+   "source": "sync_fund_divdate",
+   "lists": [
+    "月月分红ETF"
+   ]
+  },
+  "021388.OF": {
+   "name": "银河中证红利低波动100指数A",
+   "reason": "近12个月分红不足11次",
+   "lastDivDate": "2026-11-10",
    "retiredDate": "2026-12-05",
    "source": "sync_fund_divdate",
    "lists": [
