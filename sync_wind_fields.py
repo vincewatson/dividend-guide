@@ -238,6 +238,20 @@ def _apply_central_cn(x, c):
 _SIZE_CANDS = ('基金规模合计', '最新基金规模合计', '上市基金规模_WIND计算')
 _SIZE_TO_YI = {'亿元': 1.0, '亿': 1.0, '百万元': 0.01, '千万元': 0.1, '万元': 1e-4, '千元': 1e-5, '元': 1e-8}
 
+# 「分红次数」统一取**近 12 个月**（2026-12-05 用户要求）：按自然年（2026年分红次数）跨年 1 月会整体归零、
+#   看起来「全都不分红了」。Wind 在不同问句里列名不一致，按下列候选依次取。
+_TTM_DIV_CANDS = ('近12个月分红次数', '近12月分红次数', '区间分红次数')
+
+
+def _ttm_div_count(cm, gv):
+    """近 12 个月分红次数（列名候选）"""
+    for c in _TTM_DIV_CANDS:
+        if c in cm:
+            v = num(gv(c))
+            if v is not None:
+                return v
+    return None
+
 
 def _units_of(tbs):
     """聚合各表「列名 → unit」（2026-10-10 · B-6）。"""
@@ -380,7 +394,7 @@ def update_cn_etf(dry_run=False):
 
     batches = [todo[i:i + BATCH] for i in range(0, len(todo), BATCH)]
     queries = [' '.join('%s %s' % (x['code'], x['name']) for x in b) +
-               ' 这些基金的成立日期 上市日期 管理费率 基金规模合计 基金份额 开放式基金认购户数 2026年分红次数'
+               ' 这些基金的成立日期 上市日期 管理费率 基金规模合计 基金份额 开放式基金认购户数 近12个月分红次数'
                for b in batches]
     results = _prefetch(queries)
     for bi, (batch, tbs) in enumerate(zip(batches, results)):
@@ -437,7 +451,7 @@ def update_cn_etf(dry_run=False):
             v = num(gv('开放式基金认购户数'))
             if v is not None:
                 upd('holders', round(v / 1e4, 2))  # 户 → 万户
-            v = num(gv('2026年分红次数'))
+            v = _ttm_div_count(cm, gv)
             if v is not None:
                 upd('divCount', int(v))
             _canon = _iname.get(x.get('trackCode') or '')
@@ -468,7 +482,7 @@ def update_etf_data():
     #   实测 Wind 对场内 ETF 直接返回「没找到数据」（0 张表）→ annualDiv/totalDiv 从此不再刷新
     #   （513820 页面停在 7 次，实际 2026 年已分 11 次）。拆分后次数问句可正常返回。
     q2s = [' '.join('%s %s' % (x['code'], x['name']) for x in b) +
-           ' 这些基金的2026年分红次数 成立以来累计分红次数' for b in batches]
+           ' 这些基金的近12个月分红次数 成立以来累计分红次数' for b in batches]
     q3s = [' '.join('%s %s' % (x['code'], x['name']) for x in b) +
            ' 这些基金的最新收盘价' for b in batches]
     res = _prefetch(q1s + q2s + q3s)
@@ -520,9 +534,7 @@ def update_etf_data():
             if row2 is not None:
                 def gv2(c):
                     return row2[cm2[c]] if c in cm2 and len(row2) > cm2[c] else None
-                v = num(gv2('2026年分红次数'))
-                if v is None:   # Wind 对 ETF 可能用「2026年基金分红次数」（2026-10-25 实测）
-                    v = num(gv2('2026年基金分红次数'))
+                v = _ttm_div_count(cm2, gv2)
                 if v is not None:
                     upd('annualDiv', int(v))
                 if x.get('annualDiv') and x.get('monthlyDivAmt'):
@@ -562,7 +574,7 @@ def update_fund_data():
     updated = 0
     batches = [todo[i:i + BATCH] for i in range(0, len(todo), BATCH)]
     queries = [' '.join('%s %s' % (x['code'], x['name']) for x in b) +
-               ' 这些基金的基金成立日 管理费率 最新单位净值 最新基金规模 2026年分红次数 近12月分红收益率 跟踪指数名称 基金公司名称'
+               ' 这些基金的基金成立日 管理费率 最新单位净值 最新基金规模 近12个月分红次数 近12月分红收益率 跟踪指数名称 基金公司名称'
                for b in batches]
     # 第二路：分红金额（**仅补空白** —— Excel 行已有值不动；自动补入/缺失行用 Wind 补）。
     #   2026-10-06 新增：月月名单自动补入（sync_new_monthly）的场外基金不在 Excel 内，
@@ -589,7 +601,7 @@ def update_fund_data():
         if v is not None and v > 0:   # 费率 ≤0 视为 Wind 缺值/异常，不写入（2026-10-05）
             upd('feeNum', round(v / 100.0, 4))
             upd('fee', '{:.2f}%'.format(v))
-        v = num(gv('2026年分红次数'))
+        v = _ttm_div_count(cm, gv)
         if v is not None:
             upd('annualDiv', int(v))
         if x.get('annualDiv') and x.get('monthlyDivAmt'):
@@ -652,7 +664,7 @@ def update_fund_data():
     #   → 对批次未命中的代码统一做一次单只重查（基本属性 + 分红金额），避免新行字段全 0。
     if missing:
         print('  [%s] fundData 单只重查 %d 只未命中代码...' % (ts(), len(missing)), flush=True)
-        sq1 = ['%s %s 的基金成立日 管理费率 最新单位净值 最新基金规模 2026年分红次数 近12月分红收益率 跟踪指数名称 基金公司名称'
+        sq1 = ['%s %s 的基金成立日 管理费率 最新单位净值 最新基金规模 近12个月分红次数 近12月分红收益率 跟踪指数名称 基金公司名称'
                % (x['code'], x['name']) for x, _ in missing]
         sq2 = ['%s 最新单位年度分红 最新年度分红总额（亿元）' % x['code'] for x, _ in missing]
         sres = _prefetch(sq1 + sq2)
