@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "note": "产品行情快照库（只追加不覆盖）。键=产品代码，值=按日期升序的快照数组；date=最新交易日，dailyChange=当日涨跌幅(小数)，yrChange=年初至今涨跌幅(小数)，source=来源。",
- "updatedAt": "2026-12-05 11:00:43",
+ "updatedAt": "2026-12-09 20:48:47",
  "quotes": {
   "158023.OF": [
    {
@@ -110,6 +110,12 @@
     "date": "2026-12-04",
     "dailyChange": 0.0055,
     "yrChange": 0.0536,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0049,
+    "yrChange": 0.0569,
     "source": "wind"
    }
   ],
@@ -221,6 +227,12 @@
     "dailyChange": -0.006,
     "yrChange": 0.0008,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0001,
+    "yrChange": 0.0085,
+    "source": "wind"
    }
   ],
   "159083.OF": [
@@ -318,6 +330,12 @@
     "date": "2026-12-04",
     "dailyChange": 0.0012,
     "yrChange": 0.0388,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0031,
+    "yrChange": 0.0552,
     "source": "wind"
    }
   ],
@@ -429,6 +447,12 @@
     "dailyChange": -0.0059,
     "yrChange": -0.0193,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0001,
+    "yrChange": -0.0118,
+    "source": "wind"
    }
   ],
   "159118.OF": [
@@ -538,6 +562,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.006,
     "yrChange": -0.0142,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0002,
+    "yrChange": -0.0065,
     "source": "wind"
    }
   ],
@@ -649,6 +679,12 @@
     "dailyChange": -0.0123,
     "yrChange": -0.0218,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0021,
+    "yrChange": -0.0154,
+    "source": "wind"
    }
   ],
   "159143.OF": [
@@ -759,6 +795,12 @@
     "dailyChange": -0.0089,
     "yrChange": -0.0472,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0006,
+    "yrChange": -0.041,
+    "source": "wind"
    }
   ],
   "159188.OF": [
@@ -862,6 +904,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.004,
     "yrChange": -0.0497,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0061,
+    "yrChange": -0.0293,
     "source": "wind"
    }
   ],
@@ -973,6 +1021,12 @@
     "dailyChange": 0.0015,
     "yrChange": 0.1019,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0072,
+    "yrChange": 0.1218,
+    "source": "wind"
    }
   ],
   "159209.OF": [
@@ -1082,6 +1136,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0067,
     "yrChange": -0.0813,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.002,
+    "yrChange": -0.0596,
     "source": "wind"
    }
   ],
@@ -1193,6 +1253,12 @@
     "dailyChange": -0.0061,
     "yrChange": -0.0166,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0002,
+    "yrChange": -0.0088,
+    "source": "wind"
    }
   ],
   "159228.OF": [
@@ -1303,6 +1369,12 @@
     "dailyChange": 0.0035,
     "yrChange": 0.0312,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0051,
+    "yrChange": 0.0435,
+    "source": "wind"
    }
   ],
   "159266.OF": [
@@ -1406,6 +1478,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0101,
     "yrChange": -0.0352,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0024,
+    "yrChange": -0.0312,
     "source": "wind"
    }
   ],
@@ -1517,6 +1595,12 @@
     "dailyChange": -0.0123,
     "yrChange": -0.0262,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0019,
+    "yrChange": -0.0197,
+    "source": "wind"
    }
   ],
   "159281.OF": [
@@ -1620,6 +1704,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0102,
     "yrChange": -0.0351,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0024,
+    "yrChange": -0.0311,
     "source": "wind"
    }
   ],
@@ -1731,6 +1821,12 @@
     "dailyChange": 0.0078,
     "yrChange": 0.0738,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0053,
+    "yrChange": 0.075,
+    "source": "wind"
    }
   ],
   "159302.OF": [
@@ -1840,6 +1936,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0119,
     "yrChange": -0.0262,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0022,
+    "yrChange": -0.0202,
     "source": "wind"
    }
   ],
@@ -1951,6 +2053,12 @@
     "dailyChange": 0.0033,
     "yrChange": 0.0368,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.005,
+    "yrChange": 0.0493,
+    "source": "wind"
    }
   ],
   "159331.OF": [
@@ -2060,6 +2168,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0123,
     "yrChange": -0.0256,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0021,
+    "yrChange": -0.0195,
     "source": "wind"
    }
   ],
@@ -2171,6 +2285,12 @@
     "dailyChange": -0.0024,
     "yrChange": 0.079,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0026,
+    "yrChange": 0.0885,
+    "source": "wind"
    }
   ],
   "159333.OF": [
@@ -2281,6 +2401,12 @@
     "dailyChange": -0.0101,
     "yrChange": -0.0346,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0023,
+    "yrChange": -0.0306,
+    "source": "wind"
    }
   ],
   "159336.OF": [
@@ -2384,6 +2510,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0143,
     "yrChange": 0.0698,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0003,
+    "yrChange": 0.0974,
     "source": "wind"
    }
   ],
@@ -2495,6 +2627,12 @@
     "dailyChange": 0.0054,
     "yrChange": 0.0933,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0049,
+    "yrChange": 0.0968,
+    "source": "wind"
    }
   ],
   "159515.OF": [
@@ -2604,6 +2742,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0039,
     "yrChange": 0.0357,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0038,
+    "yrChange": 0.0454,
     "source": "wind"
    }
   ],
@@ -2715,6 +2859,12 @@
     "dailyChange": 0.0049,
     "yrChange": 0.0627,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0054,
+    "yrChange": 0.0593,
+    "source": "wind"
    }
   ],
   "159545.OF": [
@@ -2824,6 +2974,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0111,
     "yrChange": -0.1041,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": 0.0017,
+    "yrChange": -0.0929,
     "source": "wind"
    }
   ],
@@ -2935,6 +3091,12 @@
     "dailyChange": 0.005,
     "yrChange": 0.065,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0056,
+    "yrChange": 0.0611,
+    "source": "wind"
    }
   ],
   "159549.OF": [
@@ -3032,6 +3194,12 @@
     "date": "2026-12-04",
     "dailyChange": 0.0034,
     "yrChange": 0.0344,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0052,
+    "yrChange": 0.0468,
     "source": "wind"
    }
   ],
@@ -3136,6 +3304,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0116,
     "yrChange": 0.0176,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.001,
+    "yrChange": 0.0286,
     "source": "wind"
    }
   ],
@@ -3247,6 +3421,12 @@
     "dailyChange": -0.0046,
     "yrChange": 0.0245,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0042,
+    "yrChange": 0.0388,
+    "source": "wind"
    }
   ],
   "159589.OF": [
@@ -3356,6 +3536,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0045,
     "yrChange": 0.0274,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0042,
+    "yrChange": 0.0416,
     "source": "wind"
    }
   ],
@@ -3467,6 +3653,12 @@
     "dailyChange": -0.0108,
     "yrChange": -0.1197,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0014,
+    "yrChange": -0.1095,
+    "source": "wind"
    }
   ],
   "159708.OF": [
@@ -3577,6 +3769,12 @@
     "dailyChange": -0.0024,
     "yrChange": -0.1708,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0054,
+    "yrChange": -0.1632,
+    "source": "wind"
    }
   ],
   "159726.OF": [
@@ -3686,6 +3884,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0089,
     "yrChange": 0.0012,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0049,
+    "yrChange": 0.0104,
     "source": "wind"
    }
   ],
@@ -3803,6 +4007,12 @@
     "dailyChange": -0.0127,
     "yrChange": -0.0218,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0041,
+    "yrChange": 0.001,
+    "source": "wind"
    }
   ],
   "159905.OF": [
@@ -3918,6 +4128,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0024,
     "yrChange": -0.1767,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0052,
+    "yrChange": -0.1695,
     "source": "wind"
    }
   ],
@@ -4035,6 +4251,12 @@
     "dailyChange": -0.007,
     "yrChange": 0.0636,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0028,
+    "yrChange": 0.0774,
+    "source": "wind"
    }
   ],
   "510880.OF": [
@@ -4150,6 +4372,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0012,
     "yrChange": 0.1111,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0022,
+    "yrChange": 0.1258,
     "source": "wind"
    }
   ],
@@ -4267,6 +4495,12 @@
     "dailyChange": 0.0045,
     "yrChange": 0.0927,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0013,
+    "yrChange": 0.0954,
+    "source": "wind"
    }
   ],
   "512890.OF": [
@@ -4382,6 +4616,12 @@
     "date": "2026-12-04",
     "dailyChange": 0.0055,
     "yrChange": 0.06,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0045,
+    "yrChange": 0.0567,
     "source": "wind"
    }
   ],
@@ -4499,6 +4739,12 @@
     "dailyChange": -0.0122,
     "yrChange": -0.025,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.002,
+    "yrChange": -0.0188,
+    "source": "wind"
    }
   ],
   "513630.OF": [
@@ -4614,6 +4860,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.006,
     "yrChange": -0.0185,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0001,
+    "yrChange": -0.0108,
     "source": "wind"
    }
   ],
@@ -4731,6 +4983,12 @@
     "dailyChange": -0.0074,
     "yrChange": 0.0314,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0042,
+    "yrChange": 0.0385,
+    "source": "wind"
    }
   ],
   "513820.OF": [
@@ -4846,6 +5104,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0121,
     "yrChange": -0.0245,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0026,
+    "yrChange": -0.0188,
     "source": "wind"
    }
   ],
@@ -4963,6 +5227,12 @@
     "dailyChange": -0.0122,
     "yrChange": -0.0267,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.002,
+    "yrChange": -0.0203,
+    "source": "wind"
    }
   ],
   "513910.OF": [
@@ -5078,6 +5348,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0101,
     "yrChange": -0.0348,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0024,
+    "yrChange": -0.0308,
     "source": "wind"
    }
   ],
@@ -5195,6 +5471,12 @@
     "dailyChange": -0.0088,
     "yrChange": -0.0249,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0007,
+    "yrChange": -0.0187,
+    "source": "wind"
    }
   ],
   "513950.OF": [
@@ -5310,6 +5592,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0109,
     "yrChange": -0.1043,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": 0.0015,
+    "yrChange": -0.0934,
     "source": "wind"
    }
   ],
@@ -5427,6 +5715,12 @@
     "dailyChange": -0.0046,
     "yrChange": 0.0249,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0044,
+    "yrChange": 0.0389,
+    "source": "wind"
    }
   ],
   "515100.OF": [
@@ -5542,6 +5836,12 @@
     "date": "2026-12-04",
     "dailyChange": 0.0033,
     "yrChange": 0.0289,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0053,
+    "yrChange": 0.041,
     "source": "wind"
    }
   ],
@@ -5659,6 +5959,12 @@
     "dailyChange": -0.0041,
     "yrChange": 0.0278,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0039,
+    "yrChange": 0.0427,
+    "source": "wind"
    }
   ],
   "515300.OF": [
@@ -5774,6 +6080,12 @@
     "date": "2026-12-04",
     "dailyChange": 0.0088,
     "yrChange": 0.0885,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0025,
+    "yrChange": 0.0882,
     "source": "wind"
    }
   ],
@@ -5891,6 +6203,12 @@
     "dailyChange": 0.0107,
     "yrChange": 0.1171,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.003,
+    "yrChange": 0.1205,
+    "source": "wind"
    }
   ],
   "515460.OF": [
@@ -6006,6 +6324,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0066,
     "yrChange": -0.1428,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0015,
+    "yrChange": -0.1217,
     "source": "wind"
    }
   ],
@@ -6123,6 +6447,12 @@
     "dailyChange": 0.0032,
     "yrChange": 0.1131,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.005,
+    "yrChange": 0.1267,
+    "source": "wind"
    }
   ],
   "515890.OF": [
@@ -6238,6 +6568,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0045,
     "yrChange": 0.0381,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0047,
+    "yrChange": 0.0522,
     "source": "wind"
    }
   ],
@@ -6355,6 +6691,12 @@
     "dailyChange": -0.0111,
     "yrChange": -0.1041,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": 0.0016,
+    "yrChange": -0.0929,
+    "source": "wind"
    }
   ],
   "520610.OF": [
@@ -6470,6 +6812,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.006,
     "yrChange": -0.0682,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0002,
+    "yrChange": -0.0609,
     "source": "wind"
    }
   ],
@@ -6587,6 +6935,12 @@
     "dailyChange": -0.0157,
     "yrChange": -0.0684,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.002,
+    "yrChange": -0.0575,
+    "source": "wind"
    }
   ],
   "520810.OF": [
@@ -6702,6 +7056,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0123,
     "yrChange": -0.0185,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0004,
+    "yrChange": -0.0107,
     "source": "wind"
    }
   ],
@@ -6819,6 +7179,12 @@
     "dailyChange": -0.011,
     "yrChange": -0.1073,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": 0.0016,
+    "yrChange": -0.0964,
+    "source": "wind"
    }
   ],
   "520900.OF": [
@@ -6929,6 +7295,12 @@
     "dailyChange": -0.0155,
     "yrChange": -0.0692,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0019,
+    "yrChange": -0.0584,
+    "source": "wind"
    }
   ],
   "520990.OF": [
@@ -7038,6 +7410,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0156,
     "yrChange": -0.0677,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0021,
+    "yrChange": -0.057,
     "source": "wind"
    }
   ],
@@ -7155,6 +7533,12 @@
     "dailyChange": -0.0071,
     "yrChange": 0.063,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0026,
+    "yrChange": 0.0771,
+    "source": "wind"
    }
   ],
   "560020.OF": [
@@ -7270,6 +7654,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0046,
     "yrChange": 0.0212,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0043,
+    "yrChange": 0.0353,
     "source": "wind"
    }
   ],
@@ -7387,6 +7777,12 @@
     "dailyChange": -0.014,
     "yrChange": 0.0462,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0039,
+    "yrChange": 0.0651,
+    "source": "wind"
    }
   ],
   "560150.OF": [
@@ -7496,6 +7892,12 @@
     "date": "2026-12-04",
     "dailyChange": 0.0049,
     "yrChange": 0.0597,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0051,
+    "yrChange": 0.0566,
     "source": "wind"
    }
   ],
@@ -7613,6 +8015,12 @@
     "dailyChange": -0.0065,
     "yrChange": -0.0718,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0015,
+    "yrChange": -0.0488,
+    "source": "wind"
    }
   ],
   "560370.OF": [
@@ -7728,6 +8136,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0068,
     "yrChange": -0.1534,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0019,
+    "yrChange": -0.1326,
     "source": "wind"
    }
   ],
@@ -7845,6 +8259,12 @@
     "dailyChange": 0.0033,
     "yrChange": 0.0255,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0051,
+    "yrChange": 0.0378,
+    "source": "wind"
    }
   ],
   "560570.OF": [
@@ -7960,6 +8380,12 @@
     "date": "2026-12-04",
     "dailyChange": 0.0078,
     "yrChange": 0.0809,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0054,
+    "yrChange": 0.0822,
     "source": "wind"
    }
   ],
@@ -8077,6 +8503,12 @@
     "dailyChange": -0.0142,
     "yrChange": 0.0719,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0039,
+    "yrChange": 0.0918,
+    "source": "wind"
    }
   ],
   "560720.OF": [
@@ -8192,6 +8624,12 @@
     "date": "2026-12-04",
     "dailyChange": 0.0033,
     "yrChange": 0.0237,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0054,
+    "yrChange": 0.0353,
     "source": "wind"
    }
   ],
@@ -8309,6 +8747,12 @@
     "dailyChange": 0.0049,
     "yrChange": 0.0893,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0054,
+    "yrChange": 0.0853,
+    "source": "wind"
    }
   ],
   "561060.OF": [
@@ -8424,6 +8868,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0038,
     "yrChange": 0.0236,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0038,
+    "yrChange": 0.033,
     "source": "wind"
    }
   ],
@@ -8541,6 +8991,12 @@
     "dailyChange": -0.0064,
     "yrChange": -0.0233,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0018,
+    "yrChange": -0.0006,
+    "source": "wind"
    }
   ],
   "561450.OF": [
@@ -8657,6 +9113,12 @@
     "dailyChange": 0.0103,
     "yrChange": 0.0624,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0026,
+    "yrChange": 0.0657,
+    "source": "wind"
    }
   ],
   "561490.OF": [
@@ -8760,6 +9222,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0066,
     "yrChange": -0.0503,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0018,
+    "yrChange": -0.0277,
     "source": "wind"
    }
   ],
@@ -8877,6 +9345,12 @@
     "dailyChange": -0.0024,
     "yrChange": 0.0907,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0025,
+    "yrChange": 0.1004,
+    "source": "wind"
    }
   ],
   "561630.OF": [
@@ -8992,6 +9466,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0066,
     "yrChange": -0.0318,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0019,
+    "yrChange": -0.0093,
     "source": "wind"
    }
   ],
@@ -9109,6 +9589,12 @@
     "dailyChange": -0.0067,
     "yrChange": -0.0367,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0018,
+    "yrChange": -0.0138,
+    "source": "wind"
    }
   ],
   "561680.OF": [
@@ -9224,6 +9710,12 @@
     "date": "2026-12-04",
     "dailyChange": 0.0078,
     "yrChange": 0.0649,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0053,
+    "yrChange": 0.0661,
     "source": "wind"
    }
   ],
@@ -9341,6 +9833,12 @@
     "dailyChange": -0.014,
     "yrChange": 0.046,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0039,
+    "yrChange": 0.0651,
+    "source": "wind"
    }
   ],
   "562060.OF": [
@@ -9457,6 +9955,12 @@
     "dailyChange": -0.0051,
     "yrChange": 0.0188,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0085,
+    "yrChange": 0.0406,
+    "source": "wind"
    }
   ],
   "562150.OF": [
@@ -9566,6 +10070,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0066,
     "yrChange": -0.0738,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0019,
+    "yrChange": -0.0517,
     "source": "wind"
    }
   ],
@@ -9683,6 +10193,12 @@
     "dailyChange": 0.0078,
     "yrChange": 0.0735,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0055,
+    "yrChange": 0.0745,
+    "source": "wind"
    }
   ],
   "562200.OF": [
@@ -9786,6 +10302,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0067,
     "yrChange": -0.0345,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0018,
+    "yrChange": -0.0115,
     "source": "wind"
    }
   ],
@@ -9903,6 +10425,12 @@
     "dailyChange": 0.0052,
     "yrChange": 0.0566,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0045,
+    "yrChange": 0.0537,
+    "source": "wind"
    }
   ],
   "563180.OF": [
@@ -10018,6 +10546,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0002,
     "yrChange": 0.0469,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0035,
+    "yrChange": 0.0597,
     "source": "wind"
    }
   ],
@@ -10135,6 +10669,12 @@
     "dailyChange": 0.0076,
     "yrChange": 0.0951,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0052,
+    "yrChange": 0.0965,
+    "source": "wind"
    }
   ],
   "563590.OF": [
@@ -10251,6 +10791,12 @@
     "dailyChange": 0.0077,
     "yrChange": 0.0661,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0053,
+    "yrChange": 0.0673,
+    "source": "wind"
    }
   ],
   "563690.OF": [
@@ -10360,6 +10906,12 @@
     "date": "2026-12-04",
     "dailyChange": 0.0049,
     "yrChange": 0.0452,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0054,
+    "yrChange": 0.0414,
     "source": "wind"
    }
   ],
@@ -10477,6 +11029,12 @@
     "dailyChange": 0.0003,
     "yrChange": 0.0678,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0052,
+    "yrChange": 0.0687,
+    "source": "wind"
    }
   ],
   "563890.OF": [
@@ -10593,6 +11151,12 @@
     "dailyChange": -0.004,
     "yrChange": 0.0292,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0039,
+    "yrChange": 0.039,
+    "source": "wind"
    }
   ],
   "563980.OF": [
@@ -10702,6 +11266,12 @@
     "date": "2026-12-04",
     "dailyChange": 0.0055,
     "yrChange": 0.0897,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0048,
+    "yrChange": 0.0932,
     "source": "wind"
    }
   ],
@@ -10837,6 +11407,12 @@
     "dailyChange": -0.0069,
     "yrChange": 0.1079,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0015,
+    "yrChange": 0.103,
+    "source": "wind"
    }
   ],
   "03110.HK": [
@@ -10970,6 +11546,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0117,
     "yrChange": 0.0044,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0021,
+    "yrChange": 0.0164,
     "source": "wind"
    }
   ],
@@ -11105,6 +11687,12 @@
     "dailyChange": -0.016,
     "yrChange": 0.0193,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0053,
+    "yrChange": 0.0335,
+    "source": "wind"
    }
   ],
   "03190.HK": [
@@ -11238,6 +11826,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0012,
     "yrChange": 0.1098,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0052,
+    "yrChange": 0.1104,
     "source": "wind"
    }
   ],
@@ -11373,6 +11967,12 @@
     "dailyChange": -0.0076,
     "yrChange": 0.0823,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0103,
+    "yrChange": 0.0637,
+    "source": "wind"
    }
   ],
   "03437.HK": [
@@ -11506,6 +12106,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0124,
     "yrChange": -0.0098,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0043,
+    "yrChange": -0.0012,
     "source": "wind"
    }
   ],
@@ -11641,6 +12247,12 @@
     "dailyChange": -0.0036,
     "yrChange": 0.3161,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0014,
+    "yrChange": 0.3199,
+    "source": "wind"
    }
   ],
   "03466.HK": [
@@ -11774,6 +12386,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.011,
     "yrChange": -0.0194,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0027,
+    "yrChange": -0.0036,
     "source": "wind"
    }
   ],
@@ -11909,6 +12527,12 @@
     "dailyChange": -0.0084,
     "yrChange": 0.1292,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0045,
+    "yrChange": 0.1343,
+    "source": "wind"
    }
   ],
   "03469.HK": [
@@ -12043,6 +12667,12 @@
     "dailyChange": -0.0089,
     "yrChange": -0.037,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": 0.0,
+    "yrChange": -0.0271,
+    "source": "wind"
    }
   ],
   "03031.HK": [
@@ -12175,6 +12805,12 @@
    {
     "date": "2026-12-04",
     "dailyChange": -0.0099,
+    "yrChange": null,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0027,
     "yrChange": null,
     "source": "wind"
    }
@@ -12311,6 +12947,12 @@
     "dailyChange": -0.0086,
     "yrChange": null,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0018,
+    "yrChange": null,
+    "source": "wind"
    }
   ],
   "159399.OF": [
@@ -12426,6 +13068,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0093,
     "yrChange": -0.168,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0056,
+    "yrChange": -0.1626,
     "source": "wind"
    }
   ],
@@ -12653,6 +13301,12 @@
     "dailyChange": -0.0133,
     "yrChange": -0.044,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-08",
+    "dailyChange": 0.0168,
+    "yrChange": -0.0248,
+    "source": "wind"
    }
   ],
   "004597.OF": [
@@ -12768,6 +13422,12 @@
     "date": "2026-12-04",
     "dailyChange": 0.0077,
     "yrChange": 0.1096,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0005,
+    "yrChange": 0.0985,
     "source": "wind"
    }
   ],
@@ -12885,6 +13545,12 @@
     "dailyChange": 0.0052,
     "yrChange": 0.0561,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0043,
+    "yrChange": 0.0531,
+    "source": "wind"
    }
   ],
   "008114.OF": [
@@ -13000,6 +13666,12 @@
     "date": "2026-12-04",
     "dailyChange": 0.0032,
     "yrChange": 0.0323,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.005,
+    "yrChange": 0.0441,
     "source": "wind"
    }
   ],
@@ -13117,6 +13789,12 @@
     "dailyChange": 0.0103,
     "yrChange": 0.1114,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0029,
+    "yrChange": 0.1145,
+    "source": "wind"
    }
   ],
   "012761.OF": [
@@ -13232,6 +13910,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0011,
     "yrChange": 0.1078,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0021,
+    "yrChange": 0.1215,
     "source": "wind"
    }
   ],
@@ -13349,6 +14033,12 @@
     "dailyChange": 0.0032,
     "yrChange": 0.0265,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.005,
+    "yrChange": 0.0379,
+    "source": "wind"
    }
   ],
   "018387.OF": [
@@ -13464,6 +14154,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0115,
     "yrChange": -0.0293,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0019,
+    "yrChange": -0.0236,
     "source": "wind"
    }
   ],
@@ -13581,6 +14277,12 @@
     "dailyChange": -0.0109,
     "yrChange": -0.1077,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": 0.0015,
+    "yrChange": -0.0968,
+    "source": "wind"
    }
   ],
   "019886.OF": [
@@ -13696,6 +14398,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0026,
     "yrChange": -0.0547,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.011,
+    "yrChange": -0.0428,
     "source": "wind"
    }
   ],
@@ -13813,6 +14521,12 @@
     "dailyChange": -0.0021,
     "yrChange": 0.0883,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0022,
+    "yrChange": 0.0973,
+    "source": "wind"
    }
   ],
   "020195.OF": [
@@ -13928,6 +14642,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0044,
     "yrChange": 0.0188,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0041,
+    "yrChange": 0.0319,
     "source": "wind"
    }
   ],
@@ -14045,6 +14765,12 @@
     "dailyChange": 0.0031,
     "yrChange": 0.0322,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-08",
+    "dailyChange": 0.001,
+    "yrChange": 0.0489,
+    "source": "wind"
    }
   ],
   "020456.OF": [
@@ -14160,6 +14886,12 @@
     "date": "2026-12-04",
     "dailyChange": 0.0025,
     "yrChange": 0.0512,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.004,
+    "yrChange": 0.0513,
     "source": "wind"
    }
   ],
@@ -14277,6 +15009,12 @@
     "dailyChange": -0.0066,
     "yrChange": 0.0661,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0026,
+    "yrChange": 0.0792,
+    "source": "wind"
    }
   ],
   "021561.OF": [
@@ -14392,6 +15130,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0121,
     "yrChange": 0.0637,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0026,
+    "yrChange": 0.0846,
     "source": "wind"
    }
   ],
@@ -14509,6 +15253,12 @@
     "dailyChange": -0.0043,
     "yrChange": 0.0278,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0041,
+    "yrChange": 0.0412,
+    "source": "wind"
    }
   ],
   "021971.OF": [
@@ -14624,6 +15374,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0149,
     "yrChange": -0.0631,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.002,
+    "yrChange": -0.0528,
     "source": "wind"
    }
   ],
@@ -14851,6 +15607,12 @@
     "dailyChange": -0.0116,
     "yrChange": -0.0229,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.002,
+    "yrChange": -0.0171,
+    "source": "wind"
    }
   ],
   "022448.OF": [
@@ -14966,6 +15728,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0171,
     "yrChange": -0.1311,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0046,
+    "yrChange": -0.1298,
     "source": "wind"
    }
   ],
@@ -15085,6 +15853,12 @@
     "dailyChange": -0.0116,
     "yrChange": -0.0258,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0005,
+    "yrChange": -0.0185,
+    "source": "wind"
    }
   ],
   "023919.OF": [
@@ -15194,6 +15968,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0087,
     "yrChange": -0.1596,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0054,
+    "yrChange": -0.1544,
     "source": "wind"
    }
   ],
@@ -15305,6 +16085,12 @@
     "dailyChange": -0.0115,
     "yrChange": -0.0328,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0019,
+    "yrChange": -0.0268,
+    "source": "wind"
    }
   ],
   "025958.OF": [
@@ -15414,6 +16200,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0118,
     "yrChange": -0.1319,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0011,
+    "yrChange": -0.1127,
     "source": "wind"
    }
   ],
@@ -15549,6 +16341,12 @@
     "dailyChange": -0.0085,
     "yrChange": null,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": 0.0007,
+    "yrChange": null,
+    "source": "wind"
    }
   ],
   "021583.OF": [
@@ -15652,6 +16450,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0096,
     "yrChange": -0.0363,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0022,
+    "yrChange": -0.0325,
     "source": "wind"
    }
   ],
@@ -15763,6 +16567,12 @@
     "dailyChange": -0.0115,
     "yrChange": -0.0276,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.002,
+    "yrChange": -0.0216,
+    "source": "wind"
    }
   ],
   "021375.OF": [
@@ -15866,6 +16676,12 @@
     "date": "2026-12-04",
     "dailyChange": null,
     "yrChange": 0.0476,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0024,
+    "yrChange": 0.0658,
     "source": "wind"
    }
   ],
@@ -15987,6 +16803,12 @@
    {
     "date": "2026-12-04",
     "dailyChange": -0.0129,
+    "yrChange": null,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": 0.0041,
     "yrChange": null,
     "source": "wind"
    }
@@ -16169,6 +16991,12 @@
     "dailyChange": 0.005,
     "yrChange": 0.0061,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0056,
+    "yrChange": 0.0021,
+    "source": "wind"
    }
   ],
   "158902.OF": [
@@ -16271,6 +17099,12 @@
     "dailyChange": -0.0056,
     "yrChange": -0.0226,
     "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0001,
+    "yrChange": -0.0153,
+    "source": "wind"
    }
   ],
   "024218.OF": [
@@ -16290,6 +17124,12 @@
     "date": "2026-12-04",
     "dailyChange": -0.0134,
     "yrChange": 0.0594,
+    "source": "wind"
+   },
+   {
+    "date": "2026-12-09",
+    "dailyChange": -0.0005,
+    "yrChange": 0.0846,
     "source": "wind"
    }
   ]
