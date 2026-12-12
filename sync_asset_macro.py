@@ -209,25 +209,38 @@ def fetch_bond_savings(term):
     for tb in tables:
         cols = [c.get('name', '') for c in tb.get('columns', [])]
         rows = tb.get('rows', [])
+
+        def ci(*keys):
+            for i, n in enumerate(cols):
+                if any(k in n for k in keys):
+                    return i
+            return -1
+
+        i_name = ci('证券简称')
+        i_date = ci('发行起始日期')
+        i_term = ci('发行期限')
+        i_rate = ci('票面利率')
+        if min(i_name, i_date, i_term, i_rate) < 0:
+            # 列名无法识别 → 不写（单位/列名漂移时不猜）
+            print('  [WARN] 储蓄国债返回列名未识别，跳过：{}'.format(cols), flush=True)
+            continue
         for r in rows:
-            if len(r) < 5:
+            if not r or max(i_name, i_date, i_term, i_rate) >= len(r):
                 continue
-            code, name = str(r[0]), str(r[1])
+            name = str(r[i_name] or '')
             if '储蓄' not in name and '凭证式' not in name:
                 continue
-            # term 在发行期限列（索引3）
             try:
-                r_term = int(float(r[3]))
+                r_term = int(float(r[i_term]))
             except (ValueError, TypeError):
                 continue
             if r_term != term:
                 continue
             try:
-                rate = float(r[4])
+                rate = float(r[i_rate])
             except (ValueError, TypeError):
                 continue
-            # 日期从发行起始（索引2）
-            date = str(r[2])[:10] if r[2] else None
+            date = str(r[i_date])[:10] if r[i_date] else None
             if date and rate:
                 series.append({'date': date, 'yield': rate})
     # 去重（同月多次发行取最新），排序

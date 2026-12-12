@@ -66,6 +66,8 @@ AUTO_LIST_TO_DATA_KEY = {
 _RETIRED_LIST_LABEL = {'etf': '月月分红ETF', 'fund': '月月分红基金'}
 # 月月分红过期成员的停用原因（prune_stale_monthly 写入；sync_new_monthly 据此恢复）
 RETIRED_MONTHLY_REASON = '停止月月分红'
+# 停用原因均属「月月分红」范畴（恢复判据需同时匹配；2026-12-12 补上次数不足这一种）
+RETIRED_MONTHLY_REASONS = (RETIRED_MONTHLY_REASON, '近12个月分红不足11次')
 # 月月分红停用的作用域（2026-12-05）：同一 code 可能同时在「红利ETF」栏目与「月月分红ETF」名单
 #   （如 520810.OF 港股通红利ETF易方达），因「近12个月分红不足11次」只在月月名单停用时，
 #   不能把它从红利ETF栏目（cnEtfData）一并剔除。

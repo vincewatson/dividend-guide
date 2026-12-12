@@ -132,6 +132,29 @@ def _col_idx(cols, *keys):
     return -1
 
 
+# 「分红次数」出榜判据（prune_stale_monthly）用的是**近 12 个月**口径，而 Wind 全市场检索的
+#   「近 1 年分红次数」与之可能差 1（2026-12-12：520810.OF 检索回 11 次，站点近12个月 10 次，
+#   刚按新规则移出又被补回）。补入前用同一口径复核，避免进出打架。
+_TTM_DIV_CANDS = ('近12个月分红次数', '近12月分红次数', '区间分红次数')
+
+
+def fetch_ttm_div(wind_code):
+    """近 12 个月分红次数（与出榜同口径）；查不到返回 None（不拦截）。"""
+    q = '{} 近12个月分红次数'.format(wind_code)
+    for cols, rows in call_wind_tbl('fund_data', 'get_fund_financials', q):
+        for r in rows or []:
+            if not r:
+                continue
+            for c in _TTM_DIV_CANDS:
+                i = _col_idx(cols, c)
+                if 0 <= i < len(r) and r[i] is not None:
+                    try:
+                        return int(float(r[i]))
+                    except (TypeError, ValueError):
+                        continue
+    return None
+
+
 def discover():
     """全市场检索近 1 年分红次数 ≥ THRESHOLD 的基金 → [(windCode, name, count)]。"""
     out = []
@@ -261,7 +284,7 @@ def main():
     #   若本次补入的候选命中（说明其已恢复月月分红），补入成功后从停用名单移除并恢复。
     retired_monthly = {c for c, v in lc.load_retired().get('retired', {}).items()
                        if isinstance(v, dict)
-                       and lc.RETIRED_MONTHLY_REASON in str(v.get('reason') or '')}
+                       and any(r in str(v.get('reason') or '') for r in lc.RETIRED_MONTHLY_REASONS)}
     recovered = []      # 本次「恢复正常月月分红、自动移出停用名单」的站点 code
 
     adds_etf, adds_fund, skipped = [], [], []
@@ -299,6 +322,12 @@ def main():
             if _gap > 45:
                 skipped.append((wind_code, name, '最近分红 {}（{} 天前，超过 45 天）'.format(last_div, _gap)))
                 continue
+        # 近 12 个月分红次数须 ≥ 阈值（与出榜同口径，2026-12-12）：检索口径「近 1 年」可能多算 1 次，
+        #   导致刚移出的成员被补回（520810.OF）。查不到不拦截。
+        ttm = fetch_ttm_div(wind_code)
+        if ttm is not None and ttm < THRESHOLD:
+            skipped.append((wind_code, name, '近12个月分红 {} 次（< {}，与出榜同口径）'.format(ttm, THRESHOLD)))
+            continue
         disp = name
         if kind == 'etf' and detail.get('extName'):
             disp = detail['extName']          # ETF 简称唯一口径 = 基金扩位场内简称
