@@ -1,8 +1,8 @@
 {
  "domain": "blog_articles",
  "source": "博客文章标注表.xlsx",
- "sourceMtime": "2026-11-11 09:31",
- "exportedAt": "2026-12-12 16:10:01",
+ "sourceMtime": "2026-12-13 11:53",
+ "exportedAt": "2026-12-13 12:17:39",
  "note": "子弹列车公众号文章清单（date/title/url/column）。由 export_curation.py 从用户维护的《博客文章标注表》（常驻 blog/mp-bullettrain/）冻结；此后手工维护，sync_blog.py 只读不写。",
  "columns": [
   "date",
@@ -1774,6 +1774,36 @@
    "title": "十年国债利率下降，不是你买入红利的理由",
    "url": "https://mp.weixin.qq.com/s/k0Y9i0wozBvg5TqXg3jivg",
    "column": "畅聊红利"
+  },
+  {
+   "date": "2026-11-15",
+   "title": "食息指南 | 从K型分化，到极致求稳",
+   "url": "https://mp.weixin.qq.com/s/6-iFBfK_3BDRy26DoBSODw",
+   "column": "食息周报"
+  },
+  {
+   "date": "2026-11-21",
+   "title": "时隔6年，红利低波指数迎来大修",
+   "url": "https://mp.weixin.qq.com/s/b5qeHaX_ZrCTrahHd4NPqQ",
+   "column": "畅聊红利"
+  },
+  {
+   "date": "2026-11-22",
+   "title": "食息指南 | 当银行股成为新的共识",
+   "url": "https://mp.weixin.qq.com/s/c_jW0wrtpbdfcNJW0iKtzg",
+   "column": "食息周报"
+  },
+  {
+   "date": "2026-12-02",
+   "title": "藏在中证红利里的价值陷阱",
+   "url": "https://mp.weixin.qq.com/s/3GI2qNJPbPmxLNjwJIRF3g",
+   "column": "畅聊红利"
+  },
+  {
+   "date": "2026-12-06",
+   "title": "食息指南 | 三类食息资产，三种不同命运",
+   "url": "https://mp.weixin.qq.com/s/DjKTYzn4nc07NwYe_2SqRA",
+   "column": "食息周报"
   }
  ]
 }

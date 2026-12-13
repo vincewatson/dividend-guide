@@ -1,8 +1,8 @@
 {
  "domain": "blog_annotations",
  "source": "博客文章标注表.xlsx",
- "sourceMtime": "2026-11-11 09:31",
- "exportedAt": "2026-12-12 16:10:01",
+ "sourceMtime": "2026-12-13 11:53",
+ "exportedAt": "2026-12-13 12:17:39",
  "schema": "url -> {direction, indexes}",
  "note": "博客文章标注（内容标签 direction / 相关指数 indexes）。由 export_curation.py 从用户维护的《博客文章标注表》（常驻 blog/mp-bullettrain/）冻结；此后手工维护，sync_blog.py 只读不写。",
  "annotations": {
@@ -702,6 +702,36 @@
    "direction": "红利",
    "indexes": [
     "中证红利"
+   ]
+  },
+  "https://mp.weixin.qq.com/s/6-iFBfK_3BDRy26DoBSODw": {
+   "direction": "REITs",
+   "indexes": []
+  },
+  "https://mp.weixin.qq.com/s/b5qeHaX_ZrCTrahHd4NPqQ": {
+   "direction": "红利",
+   "indexes": [
+    "红利低波"
+   ]
+  },
+  "https://mp.weixin.qq.com/s/c_jW0wrtpbdfcNJW0iKtzg": {
+   "direction": "银行",
+   "indexes": [
+    "中证银行"
+   ]
+  },
+  "https://mp.weixin.qq.com/s/3GI2qNJPbPmxLNjwJIRF3g": {
+   "direction": "红利",
+   "indexes": [
+    "中证红利"
+   ]
+  },
+  "https://mp.weixin.qq.com/s/DjKTYzn4nc07NwYe_2SqRA": {
+   "direction": "红利",
+   "indexes": [
+    "红利指数",
+    "中证红利",
+    "红利低波"
    ]
   }
  }
