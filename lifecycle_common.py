@@ -613,3 +613,32 @@ def record_auto_added(entries):
     obj['added'] = added
     save_json(AUTO_ADDED_PATH, obj)
     return n_new
+
+
+def remove_auto_added(codes, list_name=None):
+    """从 _auto_added.json 移除指定 code（2026-12-13 加固 · 12-09 复盘 5.2）。
+
+    成员被移出/停用时同步清理自动补入登记，防止 build_lists 表外行护栏反复打印「无法恢复」告警。
+    若指定 list_name（如 'fund'/'etf'），仅当登记的 list 匹配（或为空）时才移除，避免误删其他栏目的登记。
+    """
+    if not codes:
+        return 0
+    obj = load_json(AUTO_ADDED_PATH, None)
+    if not isinstance(obj, dict) or not isinstance(obj.get('added'), dict):
+        return 0
+    added = obj['added']
+    removed = 0
+    for c in codes:
+        k = str(c)
+        if k not in added:
+            continue
+        entry = added.get(k)
+        if list_name and isinstance(entry, dict) and entry.get('list') and entry.get('list') != list_name:
+            continue
+        added.pop(k, None)
+        removed += 1
+    if removed:
+        obj['updatedAt'] = now_str()
+        obj['added'] = added
+        save_json(AUTO_ADDED_PATH, obj)
+    return removed

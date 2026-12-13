@@ -193,11 +193,12 @@ def prune_stale_monthly(d, fn):
             kept.append(item)
     if removed:
         today = datetime.date.today().isoformat()
-        # 同时写入停用名单（重建不再带回）+ 追加「移出」事件
+        # 同时写入停用名单（重建不再带回）+ 清理自动补入登记（避免 build_lists 告警）+ 追加「移出」事件
         lc.add_retired([{
             'code': c, 'name': n, 'reason': reason, 'list': list_name,
             'lastDivDate': dd, 'retiredDate': today, 'source': 'sync_fund_divdate',
         } for c, n, _why, reason, dd in removed])
+        lc.remove_auto_added([c for c, *_ in removed], list_name=list_name)
         lc.record_list_changes([{
             'action': 'retire', 'list': list_name, 'code': c, 'name': n,
             'reason': reason, 'source': 'sync_fund_divdate',
