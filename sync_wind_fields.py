@@ -512,14 +512,21 @@ def update_etf_data():
                     x[k] = v
                     chg += 1
             def gv(c, r=row, cm_=cm):
-                return r[cm_[c]] if cm_ and c in cm_ and len(r) > cm_[c] else None
+                if cm_ and c in cm_ and len(r) > cm_[c]:
+                    return r[cm_[c]]
+                # 2026-12-19 wind-mcp-skill 4.0.0：NL 列名漂移（如「基金份额」→「基金份额_合计」）→ 子串兜底
+                for name, idx in (cm_ or {}).items():
+                    if c and len(r) > idx and c in name:
+                        return r[idx]
+                return None
             nn = fix_n_prefix(x.get('name') or '', str(gv('证券简称')).strip() if '证券简称' in cm else '')
             if nn != x.get('name'):
                 x['name'] = nn
                 chg += 1
                 print('  [N] %s 简称摘除N → %s' % (x['code'], nn))
             upd('listedDate', dstr(gv('基金成立日')) or None)
-            upd('fundCompany', str(gv('基金公司名称')).strip() if gv('基金公司名称') else None)
+            _co = gv('基金公司名称') or gv('基金管理人')   # 4.0.0 起列名可能是「基金管理人」
+            upd('fundCompany', str(_co).strip() if _co else None)
             v = num(gv('管理费率'))
             if v is not None and v > 0:   # 费率 ≤0 视为 Wind 缺值/异常，不写入（2026-10-05）
                 upd('feeNum', round(v / 100.0, 4))
@@ -533,7 +540,12 @@ def update_etf_data():
             upd('trackName', (_canon or _tn) or None)   # 站内指数库优先（ETF 跟踪指数名与指数库打通，2026-10-05）
             if row2 is not None:
                 def gv2(c):
-                    return row2[cm2[c]] if c in cm2 and len(row2) > cm2[c] else None
+                    if c in cm2 and len(row2) > cm2[c]:
+                        return row2[cm2[c]]
+                    for name, idx in (cm2 or {}).items():
+                        if c and len(row2) > idx and c in name:
+                            return row2[idx]
+                    return None
                 v = _ttm_div_count(cm2, gv2)
                 if v is not None:
                     upd('annualDiv', int(v))
@@ -541,6 +553,8 @@ def update_etf_data():
                     # 年度单位分红与「单次 × 次数」保持自洽（否则 cur 旧值会让年度额停在旧月份）
                     upd('annualDivAmt', round(x['monthlyDivAmt'] * x['annualDiv'], 4))
                 v = num(gv2('成立以来累计分红次数'))
+                if v is None:
+                    v = num(gv2('成立以来分红次数'))   # 4.0.0 起该列可能叫「成立以来分红次数」
                 if v is not None:
                     upd('totalDiv', int(v))
                 hit3 = _pick_by_code(by_code3, x['code'])
@@ -594,9 +608,16 @@ def update_fund_data():
                 x[k] = v
                 chg += 1
         def gv(c):
-            return row[cm[c]] if c in cm and len(row) > cm[c] else None
+            if c in cm and len(row) > cm[c]:
+                return row[cm[c]]
+            # 2026-12-19 wind-mcp-skill 4.0.0：NL 列名漂移（如「管理费率」→「管理费率_支持历史」）→ 子串兜底
+            for name, idx in cm.items():
+                if c and len(row) > idx and c in name:
+                    return row[idx]
+            return None
         upd('establishDate', dstr(gv('基金成立日')) or None)
-        upd('fundCompany', str(gv('基金公司名称')).strip() if gv('基金公司名称') else None)
+        _co = gv('基金公司名称') or gv('基金管理人')   # 4.0.0 起列名可能是「基金管理人」
+        upd('fundCompany', str(_co).strip() if _co else None)
         v = num(gv('管理费率'))
         if v is not None and v > 0:   # 费率 ≤0 视为 Wind 缺值/异常，不写入（2026-10-05）
             upd('feeNum', round(v / 100.0, 4))

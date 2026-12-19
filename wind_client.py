@@ -260,12 +260,137 @@ def _check_result(cp):
         _trip("连续 %d 次调用失败" % n)
 
 
+# ---------------------------------------------------------------------------
+# wind-mcp-skill 4.0.0 兼容适配层（2026-12-19）
+# ---------------------------------------------------------------------------
+# 4.0.0 起 CLI 改为两步 search → call <toolName>，不再接受旧式 `call <server_type> <tool>`
+# （首参是 server_type 时直接报 LEGACY_USAGE）。各脚本沿用旧调用形态，这里在 run() 里统一翻译：
+#   - index_data 的 4 个 JSON 表格工具仍存在且参数兼容 → 去掉 server 参数直接调；
+#   - fund_data / bond_data 的自然语言问法工具（旧名已下线）→ 统一走 general_query_data（回包同构）；
+#   - economic_data.query_economic_indicator_data → economic_query_indicator_series（beginDate→startDate）；
+#   - fund_data.get_fund_price_indicators（行情快照）→ general_query_data 问句，并把结果归一成旧扁平表。
+# 新 CLI 的 stdout 是工具原文（不再包 {"content":[{"text":…}]} 信封）→ 成功后重新包成旧信封，
+# 让所有脚本的解析代码保持不变。
+LEGACY_SERVERS = ("index_data", "fund_data", "bond_data", "economic_data")
+_LEGACY_INDEX_TOOLS = ("get_index_fundamentals", "get_index_basicinfo",
+                       "get_index_kline", "get_index_price_indicators")
+_LEGACY_NL_FUND_TOOLS = ("get_fund_financials", "get_fund_info", "get_fund_holders",
+                         "get_fund_performance", "search_funds")
+_LEGACY_NL_BOND_TOOLS = ("get_bond_basicinfo", "get_bond_market_data")
+
+
+def _legacy_plan(cmd):
+    """旧式调用 → (新命令行, 输出处理模式)。不匹配返回 (None, None)。
+    模式：'wrap' 仅包旧信封；'flat' 先把 NL 表归一成旧扁平快照表再包信封。"""
+    if not (isinstance(cmd, (list, tuple)) and len(cmd) == 6 and str(cmd[0]) == "node"
+            and cmd[2] == "call" and cmd[3] in LEGACY_SERVERS):
+        return None, None
+    server, tool, raw = cmd[3], cmd[4], cmd[5]
+    try:
+        params = json.loads(raw) if isinstance(raw, str) else {}
+    except Exception:
+        return None, None
+    if not isinstance(params, dict):
+        return None, None
+    if server == "index_data" and tool in _LEGACY_INDEX_TOOLS:
+        raw_s = raw if isinstance(raw, str) else json.dumps(params, ensure_ascii=False)
+        return ["node", cmd[1], "call", tool, raw_s], "wrap"
+    if ((server == "fund_data" and tool in _LEGACY_NL_FUND_TOOLS)
+            or (server == "bond_data" and tool in _LEGACY_NL_BOND_TOOLS)):
+        q = params.get("question")
+        if q is None:
+            return None, None
+        return ["node", cmd[1], "call", "general_query_data",
+                json.dumps({"question": q}, ensure_ascii=False)], "wrap"
+    if server == "economic_data" and tool == "query_economic_indicator_data":
+        p2 = {"question": params.get("question")}
+        if params.get("beginDate"):
+            p2["startDate"] = params["beginDate"]
+        if params.get("endDate"):
+            p2["endDate"] = params["endDate"]
+        return ["node", cmd[1], "call", "economic_query_indicator_series",
+                json.dumps(p2, ensure_ascii=False)], "wrap"
+    if server == "fund_data" and tool == "get_fund_price_indicators":
+        code = str(params.get("windcode") or "").strip().replace(",", " ")
+        idx = [t.strip() for t in str(params.get("indexes") or "").split(",") if t.strip()]
+        if not code or not idx:
+            return None, None
+        if any("七日年化" in t for t in idx):
+            # 货币基金：新 NL 用「最新净值日期」拿日期；列名与日期格式在 _flat_snapshot 里归一
+            toks = ["最新" + t for t in idx if t != "最新交易日"]
+            q = "{} 最新净值日期 {}".format(code, " ".join(toks))
+        else:
+            # 产品行情快照（最新交易日/涨跌幅/年初至今涨跌幅）与 REITs 前收盘价
+            q = "{} {}".format(code, " ".join(idx))
+        return ["node", cmd[1], "call", "general_query_data",
+                json.dumps({"question": q}, ensure_ascii=False)], "flat"
+    return None, None
+
+
+def _flat_snapshot(inner):
+    """把 general_query_data 的 NL 表格（data.data[0]）归一成旧 get_fund_price_indicators 的扁平表，
+    并把新列名/日期格式映射回旧脚本期望的口径：
+      基金净值日期→最新交易日（YYYY-MM-DD → YYYYMMDD）、最新七日年化收益率→七日年化收益率、
+      最新万份基金收益→万份基金收益、最新交易日涨跌幅→涨跌幅、日期→最新交易日。"""
+    d = inner.get("data") if isinstance(inner, dict) else None
+    tabs = d.get("data") if isinstance(d, dict) else None
+    if isinstance(tabs, list) and tabs:
+        t = tabs[0]
+    elif isinstance(d, dict) and "columns" in d:
+        t = d
+    else:
+        return inner
+    cols = [c.get("name") if isinstance(c, dict) else str(c) for c in (t.get("columns") or [])]
+    rows = [list(r) for r in (t.get("rows") or [])]
+    ren = {"基金净值日期": "最新交易日", "最新七日年化收益率": "七日年化收益率",
+           "最新万份基金收益": "万份基金收益", "最新交易日涨跌幅": "涨跌幅"}
+    newcols = []
+    for c in cols:
+        if c in ren:
+            newcols.append(ren[c])
+        elif c == "日期" and "最新交易日" not in cols and "最新交易日" not in newcols:
+            newcols.append("最新交易日")
+        else:
+            newcols.append(c)
+    if "最新交易日" in newcols:
+        di = newcols.index("最新交易日")
+        for r in rows:
+            if di < len(r) and r[di] is not None:
+                s = str(r[di]).strip()[:10]
+                if len(s) == 10 and s[4] == "-" and s[7] == "-":
+                    r[di] = s.replace("-", "")
+    return {"data": {"columns": [{"name": n} for n in newcols], "rows": rows}}
+
+
+def _rewrap(cp, cmd, mode):
+    """新 CLI 成功后把 stdout（工具原文）包回旧信封 {"content":[{"type":"text","text":…}]}。"""
+    try:
+        if getattr(cp, "returncode", 1) != 0:
+            return cp
+        out = cp.stdout
+        is_text = isinstance(out, str)
+        text = out if is_text else (out or b"").decode("utf-8", "ignore")
+        if mode == "flat":
+            try:
+                inner = json.loads(text)
+            except Exception:
+                inner = None
+            if isinstance(inner, dict) and inner.get("data") is not None:
+                text = json.dumps(_flat_snapshot(inner), ensure_ascii=False)
+        env = json.dumps({"content": [{"type": "text", "text": text}]}, ensure_ascii=False)
+        new_out = env if is_text else env.encode("utf-8")
+        return subprocess.CompletedProcess(cmd, cp.returncode, new_out, cp.stderr)
+    except Exception:
+        return cp
+
+
 def run(cmd, **kwargs):
     """透传 `subprocess.run`，并把本次 Wind 调用计入当日用量。
 
     额度用尽（本档位当日调用 ≥ 预算，且预算 > 0）时 **不再发起真实调用**：记入 pending 并返回 rc=3 的
     合成 CompletedProcess，使调用方按既有「失败/保留旧值」路径安全降级。
     熔断中（见文件头）：记入 pending 后抛 `WindBreakerOpen`，当前步骤立即失败退出。
+    旧式 `call <server> <tool>` 调用会自动翻译成 wind-mcp-skill 4.0.0 的新式调用并回包旧信封（见 _legacy_plan）。
     参数/返回值其余与 `subprocess.run` 一致。
     """
     st = breaker_state()
@@ -275,8 +400,11 @@ def run(cmd, **kwargs):
     if (BUDGET > 0 and used_mode() >= BUDGET) or (DAY_CAP > 0 and used_today() >= DAY_CAP):
         add_pending()
         return _refused(cmd, kwargs)
+    new_cmd, mode = _legacy_plan(cmd)
     t0 = time.time()
-    cp = subprocess.run(cmd, **kwargs)
+    cp = subprocess.run(new_cmd or cmd, **kwargs)
+    if mode:
+        cp = _rewrap(cp, cmd, mode)
     dt = time.time() - t0
     try:
         record(1, dt)

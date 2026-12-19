@@ -63,6 +63,7 @@
 25. ⚠️ **股息率尾部护栏必须覆盖「单查补齐」路径（2026-11-30）**：3x 护栏原来只写在批次合并分支，滞后指数走 `fill_laggards` 单查时绕过 → HSSSCHD 当天再次写入 7 倍尖峰。已抽成 `_guard_tail()` 两条路径共用。2 倍级离群（如 931157 的 2.04x）仍在门槛下，需人工核实后剔除。
 26. ⚠️ **债券层自然语言窗口会改变返回的券集（2026-11-30）**：「自今天-30天至今天」只返回 260016.IB（当日无成交 → 序列止于前一交易日），同一问题改成回看 45 天则返回 019849 且带当日值；且 Wind 可能把不同活跃券分进多张表。做法：`fetch_opportunity_inputs` 与 `sync_asset_macro` 统一回看 **45 天**，解析一律 `bond10y.pick_from_tables` 遍历全部表。
 27. ⚠️ **步骤 21 线上验证要先破 CDN 缓存（2026-12-09）**：部署成功后立即抓 `data/opportunity.json` 可能仍是旧内容（12-09 实测拿到 12-04 的 asof，误报 ❌）。核对一律加 `?v=<时间戳>`；脚本待改为自带缓存戳（known-issues #55）。
+28. ⚠️ **wind-mcp-skill 4.0.0 兼容适配层（2026-12-19，known-issues #58）**：4.0.0 起 CLI 只认 `call <toolName>`（旧式 `call <server_type> <tool>` 报 `LEGACY_USAGE`），且 stdout 不再包 `{"content":[{"text":…}]}` 信封。`wind_client.run()` 已内置翻译 + 回包（index 4 个 JSON 工具直连；fund/bond 的自然语言问法改走 `general_query_data`；EDB 改 `economic_query_indicator_series`；基金行情快照用 NL 问句并归一回旧列名）——**新增取数脚本仍照旧用 `['node', CLI, 'call', server, tool, json]` 写法即可**；`wind_guard_cli.mjs` 已设 `WIND_SKILL_AUTO_UPDATE=0` 禁止运行中途自动升级。注意新引擎的**问句/列名漂移**：`sync_fund_divdate` 主措辞是 `{code} 基金红利发放日`、`sync_asset_macro` 储蓄国债主措辞是 `储蓄国债发行记录 票面利率 3年期 5年期`；返回列名可能出现 `管理费率_支持历史`/`基金份额_合计`/`成立以来分红次数`/`基金管理人`（`sync_wind_fields` 已加子串兜底）。开跑前仍必须 `wind_client.py --probe` 返回 0。
 
 ## 跑完之后必做：更新复盘（update-review，2026-10-10 用户确立）
 

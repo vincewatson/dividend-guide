@@ -34,5 +34,10 @@ if (CAP > 0 && used >= CAP) {
 }
 try { fs.appendFileSync(LOG, '.\n'); } catch { /* 计数失败不阻断真实调用 */ }
 
-const r = spawnSync('node', [REAL, ...process.argv.slice(2)], { stdio: 'inherit' });
+// 2026-12-19：关闭 wind-mcp-skill 的每日自动更新——4.0.0 曾在其它项目运行途中自动升级导致旧式调用中断，
+// 取数流水线内不允许中途换 CLI（升级应单独做并完成迁移验证后再用）。
+const r = spawnSync('node', [REAL, ...process.argv.slice(2)], {
+  stdio: 'inherit',
+  env: { ...process.env, WIND_SKILL_AUTO_UPDATE: '0' },
+});
 process.exit(typeof r.status === 'number' ? r.status : 1);
