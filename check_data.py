@@ -507,9 +507,12 @@ _bad_fee = [x.get('code') for x in _cn
 check('cnEtfData feeNum 单位(小数 0.0015=0.15%)', not _bad_fee,
       '异常: ' + str(_bad_fee[:5]) if _bad_fee else '小数口径 ✅')
 
-# 15b. 红利ETF 总数强提醒（2026-12-02 用户要求）：栏目只放被动指数型，
-#      统计时把已移出的主动管理类（_retired.json 中 reason 含「主动管理」）也算进去。
-#      总数 > 100 只 → 在结果里给强提醒（不阻断部署）。
+# 15b. 已上市红利ETF 总数提醒（2026-12-02 设定；2026-12-19 用户明确：按已上市口径统计，超过 100 只提醒即可、不改版）：
+#      栏目只放被动指数型，统计时把已移出的主动管理类（_retired.json 中 reason 含「主动管理」）也算进去；
+#      仅统计「已上市」（listedMarketDate 非空且 ≤ 今天；已移出的主动管理类默认均已上市）。
+#      总数 > 100 只 → 在结果里给提醒（不阻断部署）。
+_today_iso = datetime.date.today().isoformat()
+_cn_listed = [x for x in _cn if (x.get('listedMarketDate') or '') and str(x['listedMarketDate'])[:10] <= _today_iso]
 _active_retired = 0
 try:
     _ret = json.load(io.open(os.path.join(DATA, 'curation', '_retired.json'), encoding='utf-8'))
@@ -522,17 +525,17 @@ try:
             _active_retired += 1
 except Exception:
     pass
-_dg_total = len(_cn) + _active_retired
-_dg_txt = '{} 只（栏目 {} + 已移出的主动管理类 {}）'.format(_dg_total, len(_cn), _active_retired)
+_dg_total = len(_cn_listed) + _active_retired
+_dg_txt = '{} 只（已上市栏目 {} / 未上市 {} + 已移出主动管理类 {}）'.format(
+    _dg_total, len(_cn_listed), len(_cn) - len(_cn_listed), _active_retired)
 if _dg_total <= 100:
-    print('✅ 红利ETF 总数(含主动管理类) ≤100: {}'.format(_dg_txt))
+    print('✅ 已上市红利ETF 总数(含主动管理类) ≤100: {}'.format(_dg_txt))
 else:
-    WARN.append('红利ETF 总数已达 {} 只（栏目 {} + 主动管理类 {}），超过 100 只'.format(
-        _dg_total, len(_cn), _active_retired))
+    WARN.append('已上市红利ETF 总数已达 {} 只（栏目已上市 {} + 主动管理类 {}），超过 100 只'.format(
+        _dg_total, len(_cn_listed), _active_retired))
     print('\n' + '!' * 64)
-    print('!!! 强提醒：红利ETF 总数已达 {} 只（栏目可见 {} + 主动管理类 {}），超过 100 只'.format(
-        _dg_total, len(_cn), _active_retired))
-    print('!!! 请评估红利ETF 栏目是否需要拆分 / 改版（阈值由用户 2026-12-02 设定）')
+    print('!!! 提醒：已上市红利ETF 总数已达 {} 只（栏目已上市 {} + 主动管理类 {}），超过 100 只'.format(
+        _dg_total, len(_cn_listed), _active_retired))
     print('!' * 64 + '\n')
 
 # 16. dailyData 正文不含【】强调符号（2026-09-20 用户要求：今后不再添加；消费端已在 sync_daily.py 归一化）
