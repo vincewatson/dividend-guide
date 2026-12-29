@@ -33,7 +33,7 @@
 | 文件 | 当前数量 | 生成脚本 | 主来源 | 更新方式 |
 |------|---------|---------|--------|---------|
 | indexData.json | 58 指数 | build_lists.py + sync_new_etf | ②+① 混合 | 流水线 |
-| cnEtfData.json | 102 ETF | build_lists.py + sync_new_etf + sync_fund_divdate | ② Wind 快照（divDate/新 ETF 由 ③）| 流水线（2026-12-27：102 只 = 已上市 97 + 未上市 5；总数提醒 2026-12-19 起按**已上市口径**统计，已上市 97 + 主动管理类 3 = 100）|
+| cnEtfData.json | 102 ETF | build_lists.py + sync_new_etf + sync_fund_divdate | ② Wind 快照（divDate/新 ETF 由 ③）| 流水线（2026-12-29：102 只 = 已上市 100 + 未上市 2（563130/563160）；总数提醒 2026-12-19 起按**已上市口径**统计，已上市 100 + 主动管理类 3 = 103，**已触发 >100 强提醒**）|
 | hkEtfData.json | 13 | build_lists.py（表外行保留）| ① 用户表优先；人工补充（3555.HK 主动管理ETF，2026-10-05）| 流水线 |
 | etfData.json | 15 | build_lists.py + sync_fund_divdate | ② Wind 快照 | 流水线 |
 | fundData.json | 28 | build_lists.py + sync_new_monthly + sync_fund_divdate | ② Wind 快照 + 全市场自动补入（2026-10-06）| 流水线 |

@@ -56,8 +56,18 @@ def call_wind_price(code):
             yi = cols.index('七日年化收益率') if '七日年化收益率' in cols else 0
             di = cols.index('万份基金收益') if '万份基金收益' in cols else 1
             ti = cols.index('最新交易日') if '最新交易日' in cols else -1
-            out = {'yield7d': float(row[yi]) / 100.0 if row[yi] else 0,
-                   'dailyWan': float(row[di]) if row[di] else 0}
+            # 2026-12-29：Wind 当日收益未落定时快照行可能是 null（12-28 行七日年化/万份收益均为 null）→
+            #   不能把 null 当 0 写进去（曾写 yield7dNum=0 → 页面 0.00%、assetData 余额宝回退到旧快照，check_data 拦下）
+            _y = row[yi] if yi < len(row) else None
+            _w = row[di] if di < len(row) else None
+            try:
+                if _y in (None, '') or _w in (None, '') or float(_y) <= 0 or float(_w) <= 0:
+                    time.sleep(4)
+                    continue
+            except (TypeError, ValueError):
+                time.sleep(4)
+                continue
+            out = {'yield7d': float(_y) / 100.0, 'dailyWan': float(_w)}
             if ti >= 0 and row[ti]:
                 d = str(row[ti])[:8]
                 out['yieldDate'] = '{}-{}-{}'.format(d[:4], d[4:6], d[6:8])
