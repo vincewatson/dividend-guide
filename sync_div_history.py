@@ -109,6 +109,9 @@ def call_wind(question):
             di = next((i for i, n in enumerate(cols) if n == '日期'), None)
             if di is None:
                 di = next((i for i, n in enumerate(cols) if '日期' in n and '发布' not in n), None)
+            if di is None:
+                # 2027-01-01：Wind 有时把日期列命名为「…每日股息率时间」（不含「日期」二字）
+                di = next((i for i, n in enumerate(cols) if '时间' in n and '发布' not in n), None)
             if yi is None or di is None:
                 return {}
             out = collections.defaultdict(list)

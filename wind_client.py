@@ -316,9 +316,10 @@ def _legacy_plan(cmd):
         if not code or not idx:
             return None, None
         if any("七日年化" in t for t in idx):
-            # 货币基金：新 NL 用「最新净值日期」拿日期；列名与日期格式在 _flat_snapshot 里归一
+            # 货币基金：用「最新交易日是哪天」拿日期（2027-01-01：「最新净值日期」被 Wind 解析成
+            #   「净值披露首日」=成立日 2013-05-29，货基 yieldDate 卡在旧日期）；列名/日期在 _flat_snapshot 归一
             toks = ["最新" + t for t in idx if t != "最新交易日"]
-            q = "{} 最新净值日期 {}".format(code, " ".join(toks))
+            q = "{} {} 最新交易日是哪天".format(code, " ".join(toks))
         else:
             # 产品行情快照（最新交易日/涨跌幅/年初至今涨跌幅）与 REITs 前收盘价
             q = "{} {}".format(code, " ".join(idx))

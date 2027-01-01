@@ -167,6 +167,9 @@ def parse_nl(inner, keyword, code):
     di = next((i for i, n in enumerate(cols) if n == "日期"), None)
     if di is None:
         di = next((i for i, n in enumerate(cols) if "日期" in n and "发布" not in n), None)
+    if di is None:
+        # 2027-01-01：Wind 把日期列命名为「…每日换手率时间 / …每日股息率时间」（不含「日期」）
+        di = next((i for i, n in enumerate(cols) if "时间" in n and "发布" not in n), None)
     if vi is None or di is None:
         return {}
     out = {}
